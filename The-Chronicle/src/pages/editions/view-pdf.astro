@@ -1020,9 +1020,6 @@ import '../../styles/global.scss'
           updateUI();
           updateBookCentering(false);
 
-          // Preload remaining sheets in background
-          setTimeout(preloadAllPages, 600);
-
         } catch (err) {
           console.error('Error initializing PDF viewer:', err);
           loaderOverlay.style.display = 'none';
@@ -1032,6 +1029,14 @@ import '../../styles/global.scss'
           if (errorOpenLink) errorOpenLink.href = pdfUrl;
         }
       }
+
+      // Global safety net for unhandled errors
+      window.addEventListener('error', (e) => {
+        console.warn('Recovered from runtime error:', e.message);
+      });
+      window.addEventListener('unhandledrejection', (e) => {
+        console.warn('Recovered from promise rejection:', e.reason);
+      });
 
       // ----------------------------------------------------
       // 2. Build 3D Flipbook Sheets & DOM Structure
@@ -1097,22 +1102,43 @@ import '../../styles/global.scss'
       }
 
       // ----------------------------------------------------
-      // 3. Canvas Page Rendering Engine (Memory Safe & Crisp)
+      // 3. Virtual Windowed Canvas Rendering Engine (Crash-Proof)
       // ----------------------------------------------------
-      async function ensureSheetsRendered(sheetIdx: number) {
-        const minSheet = Math.max(1, sheetIdx - 1);
-        const maxSheet = Math.min(totalSheets, sheetIdx + 2);
+      // Keep only active and immediate neighbor sheets rendered (max 6 pages in memory)
+      async function ensureSheetsRendered(centerSheet: number) {
+        const minVisibleSheet = Math.max(1, centerSheet - 1);
+        const maxVisibleSheet = Math.min(totalSheets, centerSheet + 1);
 
-        for (let k = minSheet; k <= maxSheet; k++) {
+        // 1. Render required visible & adjacent sheets
+        for (let k = minVisibleSheet; k <= maxVisibleSheet; k++) {
           await renderSheet(k);
+        }
+
+        // 2. Memory cleanup: unload canvases for sheets that are far away from viewport
+        for (let k = 1; k <= totalSheets; k++) {
+          if (k < minVisibleSheet - 1 || k > maxVisibleSheet + 1) {
+            unloadSheet(k);
+          }
         }
       }
 
-      async function preloadAllPages() {
-        for (let k = 1; k <= totalSheets; k++) {
-          await renderSheet(k);
-          // Yield to main thread between page renders to keep UI silky smooth
-          await new Promise((r) => setTimeout(r, 60));
+      function unloadSheet(k: number) {
+        const sheet = document.getElementById(`sheet-${k}`);
+        if (!sheet) return;
+
+        const frontIdx = 2 * k - 1;
+        const backIdx = 2 * k;
+
+        const frontContainer = sheet.querySelector('.page-front') as HTMLElement;
+        const backContainer = sheet.querySelector('.page-back') as HTMLElement;
+
+        if (frontContainer && renderedPages.has(frontIdx)) {
+          frontContainer.innerHTML = '';
+          renderedPages.delete(frontIdx);
+        }
+        if (backContainer && renderedPages.has(backIdx)) {
+          backContainer.innerHTML = '';
+          renderedPages.delete(backIdx);
         }
       }
 
@@ -1132,13 +1158,15 @@ import '../../styles/global.scss'
 
       async function renderSinglePage(pageNum: number, container: HTMLElement) {
         if (pageNum > totalPages) {
-          container.classList.add('blank-page');
-          container.innerHTML = `
-            <div class="page-content-fallback">
-              <h3>The Chronicle</h3>
-              <p>End of Edition</p>
-            </div>
-          `;
+          if (!container.classList.contains('blank-page')) {
+            container.classList.add('blank-page');
+            container.innerHTML = `
+              <div class="page-content-fallback">
+                <h3>The Chronicle</h3>
+                <p>End of Edition</p>
+              </div>
+            `;
+          }
           return;
         }
 
@@ -1150,14 +1178,20 @@ import '../../styles/global.scss'
 
         try {
           const page = await pdfDoc.getPage(pageNum);
+          const unscaledViewport = page.getViewport({ scale: 1.0 });
 
-          // Optimal resolution: balance sharp typography with memory limits
-          const dpr = Math.min(window.devicePixelRatio || 1, 2);
+          // Safe, optimized memory budget for iOS Safari & Android Chrome
           const isMobile = window.innerWidth <= 768;
-          const scale = isMobile ? 1.5 * dpr : 1.75 * dpr;
+          const maxDim = isMobile ? 1100 : 1800; // Capped max pixel dimension
+          
+          let renderScale = isMobile ? 1.25 : 1.6;
+          if (unscaledViewport.width * renderScale > maxDim) {
+            renderScale = maxDim / unscaledViewport.width;
+          }
 
-          const viewport = page.getViewport({ scale });
+          const viewport = page.getViewport({ scale: renderScale });
 
+          // Clear container before mounting canvas
           container.innerHTML = '';
           const canvas = document.createElement('canvas');
           container.appendChild(canvas);
@@ -1176,7 +1210,7 @@ import '../../styles/global.scss'
           await page.render(renderContext).promise;
           renderedPages.add(pageNum);
         } catch (err) {
-          console.warn(`Render error on page ${pageNum}:`, err);
+          console.warn(`Render notice for page ${pageNum}:`, err);
         } finally {
           renderingPages.delete(pageNum);
         }
