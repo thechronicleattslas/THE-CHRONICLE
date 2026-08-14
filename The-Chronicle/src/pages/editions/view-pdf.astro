@@ -146,7 +146,8 @@ import '../../styles/global.scss'
           gap: 0.75rem;
 
           @media (max-width: 600px) {
-            #btn-zoom-in, #btn-zoom-out, #btn-zoom-reset, #btn-fullscreen {
+            gap: 0.4rem;
+            #btn-fullscreen {
               display: none !important;
             }
           }
@@ -794,8 +795,13 @@ import '../../styles/global.scss'
       let currentSheetIndex = 0; // 0 is cover sheet unflipped
       let isFlipping = false;
       let zoomScale = 1.0;
-      const MAX_ZOOM = 2.0;
+      const MAX_ZOOM = 3.0;
       const MIN_ZOOM = 0.8;
+
+      const renderedSheets = new Set<number>();
+      const renderingSheets = new Set<number>();
+      const renderedPages = new Set<number>();
+      const renderingPages = new Set<number>();
 
       let baseBookW = 0;
       let baseBookH = 0;
@@ -1170,26 +1176,75 @@ import '../../styles/global.scss'
       // Start fetching the PDF document
       async function initPdfViewer() {
         try {
-          const loadingTask = pdfjsLib.getDocument({
-            url: pdfUrl,
-            withCredentials: false,
-            disableRange: true,
-            disableStream: true,
-            disableAutoFetch: true
-          });
+          loaderStatus.textContent = "Connecting to document...";
+          loaderProgress.style.width = '10%';
 
-          loadingTask.onProgress = function(progress: any) {
-            if (progress.total > 0) {
-              const pct = Math.round((progress.loaded / progress.total) * 100);
-              loaderProgress.style.width = `${Math.max(5, pct)}%`;
-              loaderStatus.textContent = `Downloading document: ${pct}%`;
-            } else {
-              const loadedKb = Math.round(progress.loaded / 1024);
-              loaderStatus.textContent = `Downloading document: ${loadedKb} KB loaded`;
+          let pdfData: Uint8Array | null = null;
+
+          // Single download via fetch into in-memory array buffer to guarantee 1 HTTP request
+          // and prevent any worker re-downloads or transport errors on mobile page turns
+          try {
+            const response = await fetch(pdfUrl);
+            if (!response.ok) {
+              throw new Error(`HTTP ${response.status}`);
             }
-          };
 
-          pdfDoc = await loadingTask.promise;
+            const contentLength = response.headers.get('content-length');
+            if (contentLength && response.body) {
+              const total = parseInt(contentLength, 10);
+              const reader = response.body.getReader();
+              let loaded = 0;
+              const chunks: Uint8Array[] = [];
+
+              while (true) {
+                const { done, value } = await reader.read();
+                if (done) break;
+                if (value) {
+                  chunks.push(value);
+                  loaded += value.length;
+                  const pct = Math.round((loaded / total) * 100);
+                  loaderProgress.style.width = `${Math.max(10, pct)}%`;
+                  loaderStatus.textContent = `Downloading document: ${pct}%`;
+                }
+              }
+
+              pdfData = new Uint8Array(loaded);
+              let offset = 0;
+              for (const chunk of chunks) {
+                pdfData.set(chunk, offset);
+                offset += chunk.length;
+              }
+            } else {
+              const buffer = await response.arrayBuffer();
+              pdfData = new Uint8Array(buffer);
+              loaderProgress.style.width = '75%';
+            }
+          } catch (fetchErr) {
+            console.warn("Direct fetch failed, using fallback stream:", fetchErr);
+          }
+
+          loaderStatus.textContent = "Processing PDF data...";
+          loaderProgress.style.width = '85%';
+
+          if (pdfData) {
+            const loadingTask = pdfjsLib.getDocument({
+              data: pdfData,
+              cMapUrl: 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/cmaps/',
+              cMapPacked: true,
+            });
+            pdfDoc = await loadingTask.promise;
+          } else {
+            // Fallback: standard pdfjsLib URL loading
+            const loadingTask = pdfjsLib.getDocument({
+              url: pdfUrl,
+              withCredentials: false,
+              disableRange: true,
+              disableStream: true,
+              disableAutoFetch: true
+            });
+            pdfDoc = await loadingTask.promise;
+          }
+
           totalPages = pdfDoc.numPages;
           totalSheets = Math.ceil((totalPages + 1) / 2);
 
@@ -1221,11 +1276,11 @@ import '../../styles/global.scss'
           console.error("PDF loading error: ", error);
           loaderOverlay.style.display = 'none';
           errorContainer.style.display = 'flex';
-          errorMessage.textContent = "Please go back and reload the site. This is a network issue.";
+          errorMessage.textContent = "Unable to load document. Please check your connection and reload.";
         }
       }
 
-      // Dynamically build sheet elements and trigger asynchronous canvas rendering
+      // Dynamically build sheet elements and trigger on-demand sheet canvas rendering
       async function buildSheets() {
         for (let k = 1; k <= totalSheets; k++) {
           const sheet = document.createElement('div');
@@ -1254,21 +1309,18 @@ import '../../styles/global.scss'
           });
           sheet.dataset.sheetIndex = String(k);
         }
-        
-        // Render first 2 sheets synchronously so the user sees something immediately
-        for (let k = 1; k <= Math.min(2, totalSheets); k++) {
-           await renderSheetCanvases(k);
-        }
 
-        // The rest are rendered asynchronously in background to avoid blocking and crashing on mobile
-        (async () => {
-          for (let k = 3; k <= totalSheets; k++) {
-             await renderSheetCanvases(k);
-          }
-        })();
+        // Configure scrubber range to page numbers
+        scrubber.min = '1';
+        scrubber.max = totalPages.toString();
+        scrubber.value = '1';
+        scrubMax.textContent = totalPages.toString();
+
+        // Render initial visible sheets (cover and immediate spreads)
+        await ensureSheetsRendered(0);
 
         book.addEventListener('click', (e) => {
-          if (isFlipping) return;
+          if (isFlipping || zoomScale > 1.05) return;
           if ((e.target as HTMLElement).closest('button, a, input, select')) return;
 
           const sheet = (e.target as HTMLElement).closest('.sheet') as HTMLElement | null;
@@ -1284,11 +1336,42 @@ import '../../styles/global.scss'
           }
         });
 
-        // Configure scrubber range to page numbers
-        scrubber.min = '1';
-        scrubber.max = totalPages.toString();
-        scrubber.value = '1';
-        scrubMax.textContent = totalPages.toString();
+        // Trigger background preloading of remaining sheets sequentially
+        setTimeout(() => {
+          preloadRemainingSheets();
+        }, 500);
+      }
+
+      async function ensureSheetsRendered(centerSheet: number) {
+        const minSheet = Math.max(1, centerSheet - 1);
+        const maxSheet = Math.min(totalSheets, centerSheet + 3);
+
+        for (let k = minSheet; k <= maxSheet; k++) {
+          if (!renderedSheets.has(k) && !renderingSheets.has(k)) {
+            renderingSheets.add(k);
+            await renderSheetCanvases(k);
+            renderingSheets.delete(k);
+            renderedSheets.add(k);
+          }
+        }
+      }
+
+      let preloadingInProgress = false;
+      async function preloadRemainingSheets() {
+        if (preloadingInProgress) return;
+        preloadingInProgress = true;
+
+        for (let k = 1; k <= totalSheets; k++) {
+          if (!renderedSheets.has(k) && !renderingSheets.has(k)) {
+            renderingSheets.add(k);
+            await renderSheetCanvases(k);
+            renderingSheets.delete(k);
+            renderedSheets.add(k);
+            // Yield CPU & canvas memory between sheet renders to avoid mobile crashes
+            await new Promise((resolve) => setTimeout(resolve, 60));
+          }
+        }
+        preloadingInProgress = false;
       }
 
       async function renderSheetCanvases(k: number) {
@@ -1316,16 +1399,23 @@ import '../../styles/global.scss'
           return;
         }
 
+        if (renderedPages.has(pageNum) || renderingPages.has(pageNum)) {
+          return;
+        }
+
+        renderingPages.add(pageNum);
+
         try {
           const page = await pdfDoc.getPage(pageNum);
           
+          container.innerHTML = '';
           const canvas = document.createElement('canvas');
           container.appendChild(canvas);
           const context = canvas.getContext('2d');
 
-          // High DPI rendering: scale by 2 on desktop, lower on mobile to prevent crashes
+          // High DPI rendering: scale by 1.5 on mobile for crisp text & low memory, 2.0 on desktop
           const isMobile = window.innerWidth <= 768;
-          const scale = isMobile ? 1.0 : 2.0;
+          const scale = isMobile ? 1.5 : 2.0;
           const viewport = page.getViewport({ scale: scale });
           canvas.width = viewport.width;
           canvas.height = viewport.height;
@@ -1336,15 +1426,22 @@ import '../../styles/global.scss'
           };
 
           await page.render(renderContext).promise;
+          renderedPages.add(pageNum);
         } catch (err) {
           console.error(`Error rendering page ${pageNum}: `, err);
           container.classList.add('blank-page');
           container.innerHTML = `
             <div class="page-content-fallback">
-              <h3 style="color: #eb5e55;">Error</h3>
-              <p>Page ${pageNum} failed to load</p>
+              <h3 style="color: #eb5e55;">Page ${pageNum}</h3>
+              <p style="font-size: 0.75rem; margin-top: 0.25rem;">Tap to retry</p>
             </div>
           `;
+          container.onclick = () => {
+            renderingPages.delete(pageNum);
+            renderPageCanvas(pageNum, container);
+          };
+        } finally {
+          renderingPages.delete(pageNum);
         }
       }
 
@@ -1634,6 +1731,9 @@ import '../../styles/global.scss'
 
       // Update UI Controls state, text labels, z-indexes and book positions
       function updateUIState() {
+        // Ensure active and adjacent sheets are rendered
+        ensureSheetsRendered(currentSheetIndex);
+
         // Adjust translation to keep the book centered
         updateBookCentering();
 
@@ -1835,25 +1935,90 @@ import '../../styles/global.scss'
         }
       });
 
-      // Swipe Gestures Support for Mobile touch screens
+      // Touch & Pinch-to-Zoom Gestures Support for Mobile touch screens
       let touchStartX = 0;
+      let touchStartY = 0;
       let touchEndX = 0;
+      let touchEndY = 0;
+      let initialPinchDistance = 0;
+      let initialPinchScale = 1.0;
+      let isPinching = false;
+      let lastTapTime = 0;
 
-      window.addEventListener('touchstart', (e) => {
-        touchStartX = e.changedTouches[0].screenX;
+      const workspace = document.getElementById('book-workspace') as HTMLElement;
+
+      workspace.addEventListener('touchstart', (e: TouchEvent) => {
+        if (e.touches.length === 2) {
+          // 2-finger pinch-to-zoom start
+          isPinching = true;
+          const t1 = e.touches[0];
+          const t2 = e.touches[1];
+          initialPinchDistance = Math.hypot(t2.clientX - t1.clientX, t2.clientY - t1.clientY);
+          initialPinchScale = zoomScale;
+        } else if (e.touches.length === 1) {
+          isPinching = false;
+          touchStartX = e.touches[0].clientX;
+          touchStartY = e.touches[0].clientY;
+
+          // Double-tap to zoom toggle
+          const now = Date.now();
+          if (now - lastTapTime < 300) {
+            if (zoomScale > 1.05) {
+              zoomReset();
+            } else {
+              zoomScale = 1.8;
+              applyZoomAndSizing();
+            }
+          }
+          lastTapTime = now;
+        }
       }, { passive: true });
 
-      window.addEventListener('touchend', (e) => {
-        touchEndX = e.changedTouches[0].screenX;
-        handleSwipe();
+      workspace.addEventListener('touchmove', (e: TouchEvent) => {
+        if (e.touches.length === 2 && isPinching) {
+          const t1 = e.touches[0];
+          const t2 = e.touches[1];
+          const currentDist = Math.hypot(t2.clientX - t1.clientX, t2.clientY - t1.clientY);
+
+          if (initialPinchDistance > 10) {
+            const pinchFactor = currentDist / initialPinchDistance;
+            let newScale = initialPinchScale * pinchFactor;
+            newScale = Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, newScale));
+
+            zoomScale = newScale;
+            applyZoomAndSizing();
+          }
+        }
+      }, { passive: true });
+
+      workspace.addEventListener('touchend', (e: TouchEvent) => {
+        if (isPinching && e.touches.length < 2) {
+          isPinching = false;
+          return;
+        }
+
+        if (e.changedTouches.length === 1 && !isPinching) {
+          touchEndX = e.changedTouches[0].clientX;
+          touchEndY = e.changedTouches[0].clientY;
+
+          // Only flip pages when not zoomed in
+          if (zoomScale <= 1.05) {
+            handleSwipe();
+          }
+        }
       }, { passive: true });
 
       function handleSwipe() {
-        const swipeThreshold = 50; // pixels
-        if (touchEndX < touchStartX - swipeThreshold) {
-          flipForward(); // swiped left -> go next
-        } else if (touchEndX > touchStartX + swipeThreshold) {
-          flipBackward(); // swiped right -> go back
+        const deltaX = touchEndX - touchStartX;
+        const deltaY = touchEndY - touchStartY;
+
+        // Require clear horizontal swipe (|deltaX| > 40px and |deltaX| > |deltaY| * 1.4)
+        if (Math.abs(deltaX) > 40 && Math.abs(deltaX) > Math.abs(deltaY) * 1.4) {
+          if (deltaX < 0) {
+            flipForward(); // Swiped left -> next page
+          } else {
+            flipBackward(); // Swiped right -> prev page
+          }
         }
       }
 
