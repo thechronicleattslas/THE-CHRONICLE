@@ -44,6 +44,8 @@ import '../../styles/global.scss'
         font-family: "PP Fraktion Mono", monospace;
         color: #dbc2a6;
         touch-action: none; /* Prevent default browser pinch on whole body, we handle it on workspace */
+        overscroll-behavior: none;
+        -webkit-overscroll-behavior: none;
       }
 
       /* PDF Viewer Viewport */
@@ -57,6 +59,8 @@ import '../../styles/global.scss'
         overflow: hidden;
         user-select: none;
         -webkit-user-select: none;
+        overscroll-behavior: none;
+        -webkit-overscroll-behavior: none;
       }
 
       /* Subtle luxury grain effect */
@@ -1556,8 +1560,9 @@ import '../../styles/global.scss'
       let lastTapTime = 0;
 
       workspace.addEventListener('touchstart', (e: TouchEvent) => {
-        if (e.touches.length === 2) {
-          // 2-Finger Pinch Zoom Start
+        if (e.touches.length >= 2) {
+          // 2-Finger Pinch Zoom Start: prevent native browser pinch/pull-to-refresh
+          e.preventDefault();
           isPinching = true;
           const t1 = e.touches[0];
           const t2 = e.touches[1];
@@ -1572,9 +1577,13 @@ import '../../styles/global.scss'
           initialPanX = panX;
           initialPanY = panY;
 
+          if (zoomScale > 1.05) {
+            e.preventDefault();
+          }
+
           // Double-Tap to Zoom / Reset
           const now = Date.now();
-          if (now - lastTapTime < 320) {
+          if (now - lastTapTime < 300) {
             if (zoomScale > 1.05) {
               zoomReset();
             } else {
@@ -1583,11 +1592,11 @@ import '../../styles/global.scss'
           }
           lastTapTime = now;
         }
-      }, { passive: true });
+      }, { passive: false });
 
       workspace.addEventListener('touchmove', (e: TouchEvent) => {
-        if (isPinching && e.touches.length === 2) {
-          // 2-Finger Pinch Zoom Update
+        if (e.touches.length >= 2 && isPinching) {
+          e.preventDefault();
           const t1 = e.touches[0];
           const t2 = e.touches[1];
           const currentDistance = Math.hypot(t2.clientX - t1.clientX, t2.clientY - t1.clientY);
@@ -1604,7 +1613,7 @@ import '../../styles/global.scss'
           touchLastY = e.touches[0].clientY;
 
           if (zoomScale > 1.05) {
-            // Pan when zoomed in on mobile
+            e.preventDefault(); // Prevent native scrolling or pull-to-refresh
             const dx = touchLastX - touchStartX;
             const dy = touchLastY - touchStartY;
             panX = initialPanX + dx;
@@ -1612,7 +1621,7 @@ import '../../styles/global.scss'
             applyTransform();
           }
         }
-      }, { passive: true });
+      }, { passive: false });
 
       workspace.addEventListener('touchend', (e: TouchEvent) => {
         if (isPinching) {
@@ -1677,9 +1686,10 @@ import '../../styles/global.scss'
         }
       });
 
-      // Window Resize Listener
+      // Window Resize Listener (safeguarded against zoom gestures)
       let resizeTimer: any;
       window.addEventListener('resize', () => {
+        if (isPinching || zoomScale > 1.05) return; // Do not resize base dimensions while zoomed in
         clearTimeout(resizeTimer);
         resizeTimer = setTimeout(() => {
           computeBaseDimensions();
@@ -1688,7 +1698,11 @@ import '../../styles/global.scss'
       });
 
       // Launch application
-      initPdfViewer();
+      let isInitialized = false;
+      if (!isInitialized) {
+        isInitialized = true;
+        initPdfViewer();
+      }
     </script>
   </body>
 </html>
