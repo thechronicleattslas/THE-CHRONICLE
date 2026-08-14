@@ -855,17 +855,21 @@ import '../../styles/global.scss'
       let pdfUrl = urlParams.get('pdf') || 'https://sainifreelance1207-maker.github.io/magazine/The%20Chronicle%20%231.pdf';
       const docName = urlParams.get('title') || 'The Chronicle';
 
-      // Security check for allowed hostnames
+      // Security check and domain validation
       try {
         const parsedUrl = new URL(pdfUrl, window.location.origin);
-        const allowedHosts = [
-          'sainifreelance1207-maker.github.io',
-          window.location.hostname,
-          'localhost',
-          '127.0.0.1'
-        ];
-        const isRelative = !pdfUrl.startsWith('http://') && !pdfUrl.startsWith('https://');
-        if (!isRelative && !allowedHosts.includes(parsedUrl.hostname)) {
+        // Allow all github domains, same origin, vercel, localhost, or relative links
+        const isAllowed = 
+          parsedUrl.hostname.endsWith('github.io') ||
+          parsedUrl.hostname.endsWith('github.com') ||
+          parsedUrl.hostname.endsWith('githubusercontent.com') ||
+          parsedUrl.hostname.endsWith('vercel.app') ||
+          parsedUrl.hostname === window.location.hostname ||
+          parsedUrl.hostname === 'localhost' ||
+          parsedUrl.hostname === '127.0.0.1' ||
+          !pdfUrl.startsWith('http');
+          
+        if (!isAllowed) {
           console.warn('Blocked external host for security:', parsedUrl.hostname);
           pdfUrl = 'https://sainifreelance1207-maker.github.io/magazine/The%20Chronicle%20%231.pdf';
         }
@@ -885,47 +889,37 @@ import '../../styles/global.scss'
 
           let pdfData: Uint8Array | null = null;
 
-          // Fetch PDF into buffer for reliable rendering across all mobile browsers
-          try {
-            const response = await fetch(pdfUrl);
-            if (!response.ok) throw new Error(`HTTP ${response.status}`);
-
-            const contentLength = response.headers.get('content-length');
-            if (contentLength && response.body) {
-              const total = parseInt(contentLength, 10);
-              const reader = response.body.getReader();
-              let loaded = 0;
-              const chunks: Uint8Array[] = [];
-
-              while (true) {
-                const { done, value } = await reader.read();
-                if (done) break;
-                if (value) {
-                  chunks.push(value);
-                  loaded += value.length;
-                  const pct = Math.min(90, Math.round((loaded / total) * 100));
-                  loaderProgress.style.width = `${Math.max(15, pct)}%`;
-                  loaderStatus.textContent = `Downloading: ${pct}%`;
-                }
-              }
-
-              pdfData = new Uint8Array(loaded);
-              let offset = 0;
-              for (const chunk of chunks) {
-                pdfData.set(chunk, offset);
-                offset += chunk.length;
-              }
-            } else {
+          // Helper to attempt fetch buffer
+          async function fetchBuffer(url: string): Promise<Uint8Array | null> {
+            try {
+              const response = await fetch(url);
+              if (!response.ok) return null;
               const buffer = await response.arrayBuffer();
-              pdfData = new Uint8Array(buffer);
-              loaderProgress.style.width = '75%';
+              return new Uint8Array(buffer);
+            } catch {
+              return null;
             }
-          } catch (fetchErr) {
-            console.warn('Fetch stream fallback:', fetchErr);
+          }
+
+          // 1. Try direct fetch
+          pdfData = await fetchBuffer(pdfUrl);
+
+          // 2. If direct fetch fails (e.g. CORS restriction), try CORS proxies
+          if (!pdfData && (pdfUrl.startsWith('http://') || pdfUrl.startsWith('https://'))) {
+            loaderStatus.textContent = 'Retrying via secure gateway...';
+            loaderProgress.style.width = '35%';
+            
+            const proxy1 = `https://corsproxy.io/?${encodeURIComponent(pdfUrl)}`;
+            pdfData = await fetchBuffer(proxy1);
+
+            if (!pdfData) {
+              const proxy2 = `https://api.allorigins.win/raw?url=${encodeURIComponent(pdfUrl)}`;
+              pdfData = await fetchBuffer(proxy2);
+            }
           }
 
           loaderStatus.textContent = 'Preparing publication...';
-          loaderProgress.style.width = '85%';
+          loaderProgress.style.width = '80%';
 
           if (pdfData) {
             const loadingTask = pdfjsLib.getDocument({
@@ -935,6 +929,7 @@ import '../../styles/global.scss'
             });
             pdfDoc = await loadingTask.promise;
           } else {
+            // Direct PDF.js document URL fallback
             const loadingTask = pdfjsLib.getDocument({
               url: pdfUrl,
               cMapUrl: 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/cmaps/',
