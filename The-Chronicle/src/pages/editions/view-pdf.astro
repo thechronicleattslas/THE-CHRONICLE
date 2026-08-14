@@ -643,28 +643,56 @@ import '../../styles/global.scss'
 
       /* Error banner */
       .error-banner {
-        padding: 2.5rem;
-        background: rgba(235, 94, 85, 0.08);
-        border: 1px solid rgba(235, 94, 85, 0.3);
-        color: #eb5e55;
-        border-radius: 8px;
+        padding: 2.5rem 2rem;
+        background: rgba(23, 17, 10, 0.95);
+        backdrop-filter: blur(20px);
+        -webkit-backdrop-filter: blur(20px);
+        border: 1px solid rgba(220, 208, 188, 0.25);
+        border-radius: 12px;
         text-align: center;
-        max-width: 480px;
+        max-width: 520px;
         width: 90%;
         margin: auto;
+        box-shadow: 0 20px 40px rgba(0,0,0,0.6);
 
         h3 {
           font-family: "PP Editorial New", Georgia, serif;
           font-size: 1.6rem;
           margin-bottom: 0.75rem;
-          color: #fca5a5;
+          color: #dbc2a6;
+          font-weight: 300;
         }
 
         p {
-          font-size: 0.85rem;
-          margin-bottom: 1.5rem;
-          line-height: 1.5;
-          color: #fecaca;
+          font-size: 0.9rem;
+          margin-bottom: 1.75rem;
+          line-height: 1.6;
+          color: #d1bba4;
+        }
+
+        .error-actions {
+          display: flex;
+          flex-direction: column;
+          gap: 0.75rem;
+          align-items: center;
+          justify-content: center;
+
+          @media (min-width: 480px) {
+            flex-direction: row;
+            flex-wrap: wrap;
+          }
+
+          .back-btn.primary {
+            background: #dbc2a6;
+            color: #17110a;
+            border-color: #dbc2a6;
+            font-weight: 700;
+
+            &:hover {
+              background: #fff;
+              border-color: #fff;
+            }
+          }
         }
       }
     </style>
@@ -732,11 +760,25 @@ import '../../styles/global.scss'
         </div>
 
         <!-- Error Card -->
-        <div id="error-container" style="display: none; width: 100%; position: absolute; z-index: 500;">
+        <div id="error-container" style="display: none; width: 100%; position: absolute; z-index: 500; align-items: center; justify-content: center;">
           <div class="error-banner">
-            <h3>Unable to load document</h3>
-            <p id="error-message">Please check your network connection and try again.</p>
-            <a href="/editions" class="back-btn" style="display: inline-flex; margin: 0 auto;">Return to Editions</a>
+            <h3>Document Notice</h3>
+            <p id="error-message">There is an error in mobile web screening, try it with laptop or download from the link below:</p>
+            <div class="error-actions">
+              <a href="#" id="error-download-link" class="back-btn primary" download target="_blank">
+                <svg viewBox="0 0 24 24" style="width: 15px; height: 15px; fill: currentColor;">
+                  <path d="M19.35 10.04C18.67 6.59 15.64 4 12 4 9.11 4 6.6 5.64 5.35 8.04 2.34 8.36 0 10.91 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96zM17 13l-5 5-5-5h3V9h4v4h3z"/>
+                </svg>
+                Download PDF
+              </a>
+              <a href="#" id="error-open-link" class="back-btn" target="_blank">
+                <svg viewBox="0 0 24 24" style="width: 14px; height: 14px; fill: currentColor;">
+                  <path d="M19 19H5V5h7V3H5c-1.11 0-2 .9-2 2v14c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2v-7h-2v7zM14 3v2h3.59l-9.83 9.83 1.41 1.41L19 6.41V10h2V3h-7z"/>
+                </svg>
+                Open in New Tab
+              </a>
+              <a href="/editions" class="back-btn">Return to Editions</a>
+            </div>
           </div>
         </div>
       </main>
@@ -837,6 +879,8 @@ import '../../styles/global.scss'
       const book = document.getElementById('book') as HTMLElement;
       const errorContainer = document.getElementById('error-container') as HTMLElement;
       const errorMessage = document.getElementById('error-message') as HTMLElement;
+      const errorDownloadLink = document.getElementById('error-download-link') as HTMLAnchorElement;
+      const errorOpenLink = document.getElementById('error-open-link') as HTMLAnchorElement;
 
       // Navigation & Zoom Buttons
       const btnFirst = document.getElementById('btn-first') as HTMLButtonElement;
@@ -859,6 +903,10 @@ import '../../styles/global.scss'
       let pdfUrl = urlParams.get('pdf') || 'https://sainifreelance1207-maker.github.io/magazine/The%20Chronicle%20%231.pdf';
       const docName = urlParams.get('title') || 'The Chronicle';
 
+      // Set fallback download and open links
+      if (errorDownloadLink) errorDownloadLink.href = pdfUrl;
+      if (errorOpenLink) errorOpenLink.href = pdfUrl;
+
       // Security check and domain validation
       try {
         const parsedUrl = new URL(pdfUrl, window.location.origin);
@@ -880,6 +928,9 @@ import '../../styles/global.scss'
       } catch {
         pdfUrl = 'https://sainifreelance1207-maker.github.io/magazine/The%20Chronicle%20%231.pdf';
       }
+
+      if (errorDownloadLink) errorDownloadLink.href = pdfUrl;
+      if (errorOpenLink) errorOpenLink.href = pdfUrl;
 
       docTitle.textContent = docName;
 
@@ -976,7 +1027,9 @@ import '../../styles/global.scss'
           console.error('Error initializing PDF viewer:', err);
           loaderOverlay.style.display = 'none';
           errorContainer.style.display = 'flex';
-          errorMessage.textContent = 'Could not load PDF document. Please return to editions or reload.';
+          errorMessage.textContent = 'There is an error in mobile web screening, try it with laptop or download from the link:';
+          if (errorDownloadLink) errorDownloadLink.href = pdfUrl;
+          if (errorOpenLink) errorOpenLink.href = pdfUrl;
         }
       }
 
