@@ -1,0 +1,944 @@
+---
+/**
+ * past-members.astro: The Chronicle Past Members & Alumni Showcase
+ * Recreates Discovermarket Sticky Cards interactive stacking deck mechanics.
+ * Styled with wide card boxes, editorial member portraits, and Google Sans Flex typography.
+ */
+import PastMembersHeader from '../components/PastMembersHeader.astro'
+import MainFooter from '../components/MainFooter.astro'
+import CustomScrollbar from '../components/CustomScrollbar.astro'
+import ContactModal from '../components/ContactModal.astro'
+import '../styles/global.scss'
+
+// =========================================================================
+// SYNTHETIC PAST MEMBERS DATA
+// When real data is ready, simply replace or update the records in this array!
+// Each record supports a photo URL (or local path e.g. /images/members/name.jpg).
+// =========================================================================
+export interface PastMember {
+  id: string
+  name: string
+  role: string
+  department: string
+  tenure: string
+  quote: string
+  highlight: string
+  index: string
+  photo: string
+  isAccentCard?: boolean
+  link?: string
+}
+
+const pastMembers: PastMember[] = [
+  {
+    id: 'aarav-sharma',
+    name: 'Aarav Sharma',
+    role: 'Editor-in-Chief',
+    department: 'Writing & Editorial',
+    tenure: '2022 – 2024',
+    quote: 'We set out not merely to report campus events, but to give authentic voice to the unscripted thoughts and corridors of our student body.',
+    highlight: 'Inaugural Editor · Established Investigative Journal Vertical',
+    index: '01',
+    photo: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=500&q=80',
+  },
+  {
+    id: 'priya-nair',
+    name: 'Priya Nair',
+    role: 'Head of Art & Illustration',
+    department: 'Art & Illustration',
+    tenure: '2022 – 2024',
+    quote: 'Art is the emotional prelude to every piece of text. When illustration and word intertwine, the publication truly breathes.',
+    highlight: 'Cover Illustrator · Issue 01 & Beyond The Years Concept',
+    index: '02',
+    photo: 'https://images.unsplash.com/photo-1517841905240-472988babdf9?auto=format&fit=crop&w=500&q=80',
+  },
+  {
+    id: 'rohan-mehta',
+    name: 'Rohan Mehta',
+    role: 'Lead Visual Designer',
+    department: 'Graphics & Layout',
+    tenure: '2023 – 2024',
+    quote: 'Great editorial design is invisible until you notice that you could not put the printed page down.',
+    highlight: 'Modular Grid Architect · Complete Magazine Redesign',
+    index: '03',
+    photo: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=500&q=80',
+  },
+  {
+    id: 'ananya-deshmukh',
+    name: 'Ananya Deshmukh',
+    role: 'Head of LOFM',
+    department: 'Logistics, Ops & Finance',
+    tenure: '2022 – 2023',
+    quote: 'Every visionary publication needs relentless operational execution to make ink hit paper and reach 3,000 readers on launch day.',
+    highlight: 'Launch Director · Founded Sustainable Sponsorship Pipeline',
+    index: '04',
+    photo: 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=500&q=80',
+  },
+  {
+    id: 'kabir-sen',
+    name: 'Kabir Sen',
+    role: 'Senior Photojournalist',
+    department: 'Photography',
+    tenure: '2023 – 2024',
+    quote: 'Photographs in The Chronicle are time capsules. Ten years from now, these are the faces and memories we will look back upon.',
+    highlight: 'Archivist · 2nd Floor TSLAS Retrospective Gallery',
+    index: '05',
+    photo: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=500&q=80',
+  },
+  {
+    id: 'devansh-verma',
+    name: 'Devansh Verma',
+    role: 'Lead Media & Tech Lead',
+    department: 'Tech & Media',
+    tenure: '2023 – 2024',
+    quote: 'Bringing a traditional student publication into an immersive interactive digital space was the most rewarding challenge.',
+    highlight: 'Web Platform Architect · Interactive PDF Reader System',
+    index: '06',
+    photo: 'https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?auto=format&fit=crop&w=500&q=80',
+  },
+  {
+    id: 'alumni-circle',
+    name: 'The Alumni Circle',
+    role: 'Chronicle Past Members Network',
+    department: 'The Legacy Continues',
+    tenure: 'Founding Cohort – Present',
+    quote: 'Are you a former contributor, editor, or designer? Reconnect with The Chronicle, share your post-grad journey, or mentor our next batch.',
+    highlight: 'Once a Chronicler, Always a Chronicler',
+    index: '07',
+    isAccentCard: true,
+    link: '#contact',
+    photo: 'https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=500&q=80',
+  },
+]
+---
+
+<html lang="en" class="is-loaded theme-editions">
+  <head>
+    <meta charset="utf-8" />
+    <title>Past Members | The Chronicle</title>
+    <meta
+      name="description"
+      content="Honoring the past members, editors, illustrators, and organizers who built and shaped The Chronicle."
+    />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="generator" content={Astro.generator} />
+
+    <link rel="icon" type="image/png" href="/icons/favicon-96x96.png" sizes="96x96" />
+    <link rel="icon" type="image/png" href="/icons/favicon-48x48.png" sizes="48x48" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png" />
+    <meta name="theme-color" content="#dbc2a6" />
+
+    <!-- Google Sans Flex Font (Exact font from reference) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:opsz,wght@6..144,1..1000&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+
+  <body class="page-past-members">
+    <PastMembersHeader />
+
+    <div id="smooth-wrapper">
+      <div id="smooth-content">
+        <main class="past-members-page">
+          <!-- 1. INTRO SECTION (Full viewport height hero) -->
+          <section class="intro">
+            <div class="intro-container">
+              <span class="intro-badge">The Chronicle Archives</span>
+              <h1 class="intro-heading">Built different, remembered in ink</h1>
+              <p class="intro-subtext">
+                Honoring the past members, editors, artists, and creators who laid the foundation for everything we publish today.
+              </p>
+              <div class="intro-scroll-indicator" aria-hidden="true">
+                <span class="scroll-label">Scroll to explore</span>
+                <span class="scroll-icon">↓</span>
+              </div>
+            </div>
+          </section>
+
+          <!-- 2. SPOTLIGHT SECTION (Discovermarket Sticky Cards Layout with Site Theme) -->
+          <section class="spotlight">
+            <div class="spotlight-layout">
+              <!-- Left Column: The Sticky Cards Track (Expanded Width) -->
+              <div class="spotlight-track">
+                {
+                  pastMembers.map((member) => (
+                    <div
+                      class:list={[
+                        'spotlight-card',
+                        { 'spotlight-card--accent': member.isAccentCard },
+                      ]}
+                      data-member-id={member.id}
+                    >
+                      <div class="spotlight-face">
+                        <!-- Top Metadata Row -->
+                        <div class="card-meta">
+                          <span class="card-department">{member.department}</span>
+                          <span class="card-tenure">{member.tenure}</span>
+                        </div>
+
+                        <!-- Main Content (Member Photo + Name, Role, Quote) -->
+                        <div class="card-main">
+                          <div class="card-avatar-wrapper">
+                            <img
+                              src={member.photo}
+                              alt={member.name}
+                              class="card-avatar-img"
+                              loading="lazy"
+                              decoding="async"
+                            />
+                          </div>
+
+                          <div class="card-body">
+                            <h2 class="card-name">{member.name}</h2>
+                            <p class="card-role">{member.role}</p>
+                            <blockquote class="card-quote">
+                              "{member.quote}"
+                            </blockquote>
+                          </div>
+                        </div>
+
+                        <!-- Bottom Row: Highlight snippet & Index / Forward Arrow -->
+                        <div class="card-footer">
+                          <span class="card-highlight">{member.highlight}</span>
+
+                          {member.isAccentCard ? (
+                            <a
+                              href={member.link || '#contact'}
+                              class="spotlight-arrow js-contact-trigger"
+                              aria-label="Connect with alumni"
+                            >
+                              <svg
+                                width="22"
+                                height="22"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="2.5"
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                              >
+                                <line x1="5" y1="12" x2="19" y2="12" />
+                                <polyline points="12 5 19 12 12 19" />
+                              </svg>
+                            </a>
+                          ) : (
+                            <span class="spotlight-index">{member.index}</span>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                  ))
+                }
+              </div>
+
+              <!-- Right Column: Sticky Headline -->
+              <div class="spotlight-sidebar">
+                <h1 class="spotlight-headline">
+                  The minds who turned ink into living history.
+                </h1>
+                <p class="spotlight-subheadline">
+                  Every edition, every debate, and every visual identity was crafted by members who poured their heart into the printed word.
+                </p>
+                <div class="spotlight-alumni-stat">
+                  <span class="stat-number">30+</span>
+                  <span class="stat-label">Past Contributors & Alumni Mentors</span>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- 3. OUTRO SECTION (Full viewport height closing) -->
+          <section class="outro">
+            <div class="outro-container">
+              <span class="outro-badge">Pass The Torch</span>
+              <h1 class="outro-heading">Every story needs a next chapter</h1>
+              <p class="outro-subtext">
+                Browse our published magazine editions or get in touch to reconnect with the society.
+              </p>
+              <div class="outro-buttons">
+                <a href="/editions" class="btn-discover btn-discover--primary">
+                  <span>Explore Editions</span>
+                  <svg
+                    width="18"
+                    height="18"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2.5"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <line x1="5" y1="12" x2="19" y2="12" />
+                    <polyline points="12 5 19 12 12 19" />
+                  </svg>
+                </a>
+                <a href="/" class="btn-discover btn-discover--ghost">
+                  <span>Return Home</span>
+                </a>
+              </div>
+            </div>
+          </section>
+        </main>
+
+        <MainFooter />
+      </div>
+    </div>
+
+    <ContactModal />
+    <CustomScrollbar />
+
+    <!-- GSAP & Lenis Sticky Card Animation Engine -->
+    <script>
+      import gsap from 'gsap'
+      import { ScrollTrigger } from 'gsap/ScrollTrigger'
+      import Lenis from 'lenis'
+      import Emitter from '../utils/Emitter'
+
+      gsap.registerPlugin(ScrollTrigger)
+
+      document.addEventListener('DOMContentLoaded', () => {
+        // 1. Initialize Lenis smooth scroll
+        const lenis = new Lenis()
+        // @ts-ignore
+        window.lenis = lenis
+
+        lenis.on('scroll', (e: any) => {
+          ScrollTrigger.update()
+          Emitter.emit('scroll', e)
+        })
+        gsap.ticker.add((time) => {
+          lenis.raf(time * 1000)
+        })
+        gsap.ticker.lagSmoothing(0)
+
+        window.addEventListener('resize', () => {
+          Emitter.emit('resize')
+          ScrollTrigger.refresh()
+        })
+        setTimeout(() => {
+          Emitter.emit('siteLoaded')
+        }, 100)
+
+        // 2. Discovermarket Sticky Cards Stacking Logic
+        const cards = gsap.utils.toArray<HTMLElement>('.spotlight-card')
+        if (cards.length > 0) {
+          const pin = () => getComputedStyle(cards[0]).top
+
+          // Proportional scaling so cards stack smoothly regardless of total count
+          const totalCards = cards.length
+          const scaleStep = Math.min(0.065, 0.4 / Math.max(totalCards - 1, 1))
+          const yStep = Math.min(20, 85 / Math.max(totalCards - 1, 1))
+
+          cards.forEach((card, i) => {
+            const depth = totalCards - 1 - i
+            if (!depth) return
+
+            const st = {
+              trigger: card,
+              start: () => `top ${pin()}`,
+              endTrigger: cards.at(-1),
+              end: () => `top ${pin()}`,
+              scrub: true,
+              invalidateOnRefresh: true,
+            }
+
+            // Animate card scale and upward shift under subsequent incoming cards
+            gsap.to(card, {
+              scale: 1 - scaleStep * depth,
+              y: -yStep * depth,
+              ease: 'none',
+              scrollTrigger: { ...st },
+            })
+
+            // Fade out the inner face content as it gets buried beneath the stack
+            const face = card.querySelector('.spotlight-face')
+            if (face) {
+              gsap.to(face, {
+                opacity: 0,
+                ease: 'none',
+                scrollTrigger: { ...st },
+              })
+            }
+          })
+        }
+
+        // 3. Connect accent card CTA to Contact Modal
+        const contactTriggers = document.querySelectorAll('.js-contact-trigger')
+        contactTriggers.forEach((btn) => {
+          btn.addEventListener('click', (e) => {
+            e.preventDefault()
+            Emitter.emit('openContact')
+          })
+        })
+      })
+    </script>
+  </body>
+</html>
+
+<style lang="scss">
+  @import url("https://fonts.googleapis.com/css2?family=Google+Sans+Flex:opsz,wght@6..144,1..1000&display=swap");
+
+  body.page-past-members {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    min-height: 100vh;
+    background-color: color(secondary);
+    color: color(primary);
+    font-family: "Google Sans Flex", -apple-system, BlinkMacSystemFont, sans-serif;
+    overflow-x: hidden;
+  }
+
+  .past-members-page {
+    position: relative;
+    width: 100%;
+    min-height: 100vh;
+    padding-top: 4.21875rem;
+
+    @include mq(phone) {
+      padding-top: 4rem;
+    }
+  }
+
+  /* Universal section setup */
+  section {
+    position: relative;
+    width: 100%;
+    box-sizing: border-box;
+  }
+
+  /* ----------------------------------------------------
+     INTRO & OUTRO SECTIONS
+     ---------------------------------------------------- */
+  .intro,
+  .outro {
+    height: calc(100svh - 4.21875rem);
+    min-height: 520px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 2rem;
+    text-align: center;
+    overflow: hidden;
+    background-color: color(secondary);
+  }
+
+  .intro-container,
+  .outro-container {
+    max-width: 900px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1.5rem;
+  }
+
+  .intro-badge,
+  .outro-badge {
+    display: inline-block;
+    padding: 0.45rem 1.25rem;
+    border-radius: 9999px;
+    font-family: "Google Sans Flex", sans-serif;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    background-color: rgba(65, 74, 55, 0.08);
+    color: color(primary);
+    border: 1px solid color(primary);
+  }
+
+  .intro-heading,
+  .outro-heading {
+    font-family: "Google Sans Flex", sans-serif;
+    font-size: clamp(2.5rem, 4.8vw, 5.25rem);
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    line-height: 1.05;
+    color: color(primary);
+    margin: 0;
+  }
+
+  .intro-subtext,
+  .outro-subtext {
+    font-family: "Google Sans Flex", sans-serif;
+    font-size: clamp(1.1rem, 1.5vw, 1.25rem);
+    font-weight: 500;
+    letter-spacing: -0.005em;
+    line-height: 1.45;
+    color: color(primary);
+    opacity: 0.88;
+    max-width: 680px;
+    margin: 0;
+  }
+
+  .intro-scroll-indicator {
+    margin-top: 1.5rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+    color: color(primary);
+    font-family: "Google Sans Flex", sans-serif;
+    font-size: 0.85rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    animation: bounce 2s infinite ease-in-out;
+  }
+
+  .scroll-icon {
+    font-size: 1.4rem;
+    line-height: 1;
+    color: color(primary);
+  }
+
+  @keyframes bounce {
+    0%, 100% {
+      transform: translateY(0);
+    }
+    50% {
+      transform: translateY(8px);
+    }
+  }
+
+  /* ----------------------------------------------------
+     SPOTLIGHT SECTION (Wider Boxes Layout)
+     ---------------------------------------------------- */
+  .spotlight {
+    height: auto;
+    overflow: visible;
+    padding: 6rem 0 12rem;
+    background-color: color(secondary);
+  }
+
+  .spotlight-layout {
+    --pin-top: clamp(4.5rem, 6svh, 6rem);
+    max-width: 1420px; /* Expanded from 1240px to give wider cards */
+    margin: 0 auto;
+    padding: 0 2.5rem;
+    display: grid;
+    grid-template-columns: 1.45fr 0.9fr; /* Gives ~62% width to the cards track */
+    column-gap: clamp(2.5rem, 4.5vw, 5.5rem);
+    align-items: start;
+  }
+
+  /* Right Sidebar (Sticky Headline) */
+  .spotlight-sidebar {
+    position: sticky;
+    top: calc(var(--pin-top) + 2vh);
+    text-align: right;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 1.5rem;
+  }
+
+  .spotlight-headline {
+    font-family: "Google Sans Flex", sans-serif;
+    font-size: clamp(2.4rem, 4vw, 4.25rem);
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    line-height: 1.05;
+    color: color(primary);
+    margin: 0;
+  }
+
+  .spotlight-subheadline {
+    font-family: "Google Sans Flex", sans-serif;
+    font-size: clamp(1.05rem, 1.35vw, 1.25rem);
+    font-weight: 500;
+    line-height: 1.5;
+    color: color(primary);
+    opacity: 0.85;
+    max-width: 440px;
+    margin: 0;
+  }
+
+  .spotlight-alumni-stat {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 0.2rem;
+    padding-top: 1rem;
+    border-top: 1px solid color(primary);
+    width: 100%;
+    max-width: 300px;
+
+    .stat-number {
+      font-family: "Google Sans Flex", sans-serif;
+      font-size: clamp(2.5rem, 4vw, 3.5rem);
+      font-weight: 700;
+      color: color(primary);
+      line-height: 1;
+    }
+
+    .stat-label {
+      font-family: "Google Sans Flex", sans-serif;
+      font-size: 0.78rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: color(primary);
+      opacity: 0.85;
+    }
+  }
+
+  /* Left Track (The Expanded Stacked Sticky Cards) */
+  .spotlight-track {
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+    position: relative;
+    width: 100%;
+  }
+
+  .spotlight-card {
+    position: sticky;
+    top: var(--pin-top);
+    transform-origin: center top;
+    min-height: clamp(480px, 60svh, 580px);
+    width: 100%;
+    background-color: color(secondary);
+    border: 1.5px solid color(primary);
+    border-radius: 1.25rem;
+    box-shadow: 0 10px 30px rgba(65, 74, 55, 0.08);
+    box-sizing: border-box;
+    transition: background-color 0.3s ease, border-color 0.3s ease;
+  }
+
+  .spotlight-face {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    height: 100%;
+    padding: clamp(2rem, 3vw, 2.85rem);
+    box-sizing: border-box;
+  }
+
+  /* Card Header Metadata */
+  .card-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  .card-department {
+    display: inline-block;
+    padding: 0.35rem 0.85rem;
+    background-color: rgba(65, 74, 55, 0.08);
+    color: color(primary);
+    border: 1px solid color(primary);
+    border-radius: 9999px;
+    font-family: "Google Sans Flex", sans-serif;
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .card-tenure {
+    font-family: "Google Sans Flex", sans-serif;
+    font-size: 0.88rem;
+    font-weight: 500;
+    color: color(primary);
+    opacity: 0.8;
+    letter-spacing: 0.02em;
+  }
+
+  /* Main Card Layout: Photo alongside Name, Role, Quote */
+  .card-main {
+    display: flex;
+    align-items: center;
+    gap: clamp(1.5rem, 2.8vw, 2.5rem);
+    margin: clamp(1.75rem, 3vw, 2.5rem) 0;
+  }
+
+  .card-avatar-wrapper {
+    width: clamp(150px, 18vw, 195px);
+    height: clamp(190px, 23vw, 255px);
+    flex-shrink: 0;
+    border-radius: 1.25rem;
+    overflow: hidden;
+    border: 1.5px solid color(primary);
+    background-color: rgba(65, 74, 55, 0.05);
+    box-shadow: 0 4px 15px rgba(65, 74, 55, 0.1);
+
+    .card-avatar-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      filter: grayscale(18%) contrast(1.05);
+      transition: filter 0.35s ease, transform 0.4s ease;
+    }
+
+    &:hover .card-avatar-img {
+      filter: grayscale(0%);
+      transform: scale(1.05);
+    }
+  }
+
+  /* Card Body (Name, Role, Quote) */
+  .card-body {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+    min-width: 0;
+  }
+
+  .card-name {
+    font-family: "Google Sans Flex", sans-serif;
+    font-size: clamp(1.75rem, 2.4vw, 2.4rem);
+    font-weight: 700;
+    color: color(primary);
+    letter-spacing: -0.025em;
+    line-height: 1.1;
+    margin: 0;
+  }
+
+  .card-role {
+    font-family: "Google Sans Flex", sans-serif;
+    font-size: clamp(0.9rem, 1.1vw, 1.05rem);
+    color: color(shadow);
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    font-weight: 700;
+    margin: 0 0 0.35rem 0;
+  }
+
+  .card-quote {
+    font-family: "Google Sans Flex", sans-serif;
+    font-size: clamp(1.05rem, 1.3vw, 1.25rem);
+    font-weight: 500;
+    line-height: 1.55;
+    color: color(primary);
+    margin: 0;
+    border-left: 2.5px solid color(primary);
+    padding-left: 1.25rem;
+  }
+
+  /* Card Footer (Highlight + Big Index / Arrow) */
+  .card-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 1.5rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid rgba(65, 74, 55, 0.15);
+  }
+
+  .card-highlight {
+    font-family: "Google Sans Flex", sans-serif;
+    font-size: 0.85rem;
+    font-weight: 500;
+    color: color(primary);
+    opacity: 0.8;
+    letter-spacing: 0.01em;
+    max-width: 65%;
+    line-height: 1.4;
+  }
+
+  .spotlight-index {
+    align-self: flex-end;
+    font-family: "Google Sans Flex", sans-serif;
+    font-size: clamp(2.5rem, 4vw, 4.5rem);
+    font-weight: 700;
+    color: color(primary);
+    line-height: 1;
+    letter-spacing: -0.03em;
+  }
+
+  /* Last Card (Signature Discovermarket Accent State) */
+  .spotlight-card:last-child,
+  .spotlight-card--accent {
+    background-color: color(primary);
+    border-color: color(primary);
+    box-shadow: 0 20px 40px rgba(65, 74, 55, 0.25);
+
+    .card-department {
+      background-color: rgba(219, 194, 166, 0.15);
+      border-color: color(secondary);
+      color: color(secondary);
+    }
+
+    .card-tenure {
+      color: color(secondary);
+      opacity: 0.85;
+    }
+
+    .card-avatar-wrapper {
+      border-color: color(secondary);
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.25);
+    }
+
+    .card-name {
+      color: color(secondary);
+    }
+
+    .card-role {
+      color: color(shadow);
+    }
+
+    .card-quote {
+      color: color(secondary);
+      border-left-color: color(secondary);
+    }
+
+    .card-footer {
+      border-top-color: rgba(219, 194, 166, 0.25);
+    }
+
+    .card-highlight {
+      color: color(secondary);
+      opacity: 0.85;
+    }
+  }
+
+  /* Discovermarket Circular Action Arrow */
+  .spotlight-arrow {
+    align-self: flex-end;
+    display: grid;
+    place-items: center;
+    width: 3.25rem;
+    height: 3.25rem;
+    border-radius: 50%;
+    background-color: color(secondary);
+    color: color(primary);
+    font-size: 1.25rem;
+    text-decoration: none;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15);
+    transition: transform 0.4s ease, box-shadow 0.4s ease, background-color 0.4s ease;
+
+    &:hover {
+      transform: scale(1.1) rotate(-8deg);
+      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.25);
+      background-color: color(white);
+    }
+  }
+
+  /* ----------------------------------------------------
+     OUTRO BUTTONS
+     ---------------------------------------------------- */
+  .outro-buttons {
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+    justify-content: center;
+    margin-top: 1rem;
+  }
+
+  .btn-discover {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.65rem;
+    padding: 0.95rem 2rem;
+    border-radius: 9999px;
+    font-family: "Google Sans Flex", sans-serif;
+    font-size: 0.9rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    text-decoration: none;
+    transition: transform 0.3s ease, background-color 0.3s ease, color 0.3s ease, box-shadow 0.3s ease;
+
+    &--primary {
+      background-color: color(primary);
+      color: color(secondary);
+      border: 1px solid color(primary);
+      box-shadow: 0 6px 20px rgba(65, 74, 55, 0.25);
+
+      &:hover {
+        transform: translateY(-2px);
+        background-color: color(shadow);
+        border-color: color(shadow);
+        box-shadow: 0 10px 28px rgba(65, 74, 55, 0.35);
+      }
+    }
+
+    &--ghost {
+      background-color: transparent;
+      color: color(primary);
+      border: 1.5px solid color(primary);
+
+      &:hover {
+        transform: translateY(-2px);
+        background-color: rgba(65, 74, 55, 0.08);
+      }
+    }
+  }
+
+  /* ----------------------------------------------------
+     MOBILE RESPONSIVENESS
+     ---------------------------------------------------- */
+  @media (max-width: 900px) {
+    .spotlight {
+      padding: 4rem 0 8rem;
+    }
+
+    .spotlight-layout {
+      --pin-top: 5rem;
+      grid-template-columns: 1fr;
+      row-gap: 3rem;
+      padding: 0 1.5rem;
+    }
+
+    .spotlight-sidebar {
+      position: relative;
+      top: auto;
+      text-align: left;
+      align-items: flex-start;
+      order: -1;
+
+      .spotlight-alumni-stat {
+        align-items: flex-start;
+      }
+    }
+
+    .card-main {
+      gap: 1.5rem;
+      margin: 1.5rem 0;
+    }
+
+    .card-avatar-wrapper {
+      width: 130px;
+      height: 165px;
+    }
+
+    .spotlight-card {
+      min-height: 420px;
+    }
+
+    .spotlight-face {
+      padding: 1.75rem;
+    }
+  }
+
+  @media (max-width: 600px) {
+    .spotlight-card {
+      min-height: 380px;
+    }
+
+    .spotlight-face {
+      padding: 1.5rem;
+    }
+
+    .card-main {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 1rem;
+      margin: 1.25rem 0;
+    }
+
+    .card-avatar-wrapper {
+      width: 80px;
+      height: 80px;
+      border-radius: 50%;
+    }
+  }
+</style>

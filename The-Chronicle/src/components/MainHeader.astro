@@ -13,6 +13,11 @@ const menu = [
     text: 'Departments',
   },
   {
+    id: 'past-members',
+    text: 'Past Members',
+    href: '/past-members',
+  },
+  {
     id: 'contact',
     text: 'Contact',
   },
@@ -47,7 +52,7 @@ const menu = [
         {
           menu.map((item) => (
             <li class="sb__item js-menu-item">
-              <a href={'#' + item.id} class="js-menu-link">
+              <a href={item.href || ('#' + item.id)} class="js-menu-link">
                 <span class="sb__text">{item.text}</span>
               </a>
             </li>
@@ -291,9 +296,13 @@ const menu = [
      * Move to section: Uses Lenis to scroll smoothly to different parts of the page
      */
     moveToSection(e) {
-      e.preventDefault()
-
       const id = e.currentTarget.getAttribute('href')
+
+      if (id && id.startsWith('/')) {
+        return
+      }
+
+      e.preventDefault()
 
       if (id === '#contact') {
         Emitter.emit('openContact')
@@ -301,12 +310,14 @@ const menu = [
       }
 
       // @ts-ignore - window.lenis is initialized in index.astro
-      window.lenis.scrollTo(id, {
-        duration: 1.5,
-        // Custom easing function for a very smooth, professional feel
-        easing: (t) =>
-          t < 0.5 ? 16 * t * t * t * t * t : 1 + 16 * --t * t * t * t * t,
-      })
+      if (window.lenis) {
+        window.lenis.scrollTo(id, {
+          duration: 1.5,
+          // Custom easing function for a very smooth, professional feel
+          easing: (t) =>
+            t < 0.5 ? 16 * t * t * t * t * t : 1 + 16 * --t * t * t * t * t,
+        })
+      }
     }
 
     /**
