@@ -1,63 +1,64 @@
 ---
-import { Image } from 'astro:assets'
+const supabasePhotos = [
+  'https://enyeoxeaonamsydulonn.supabase.co/storage/v1/object/public/photos/WhatsApp%20Image%202026-11-28%20at%202.55.20%20PM%20(1).jpeg',
+  'https://enyeoxeaonamsydulonn.supabase.co/storage/v1/object/public/photos/WhatsApp%20Image%202026-11-28%20at%202.55.20%20PM.jpeg',
+  'https://enyeoxeaonamsydulonn.supabase.co/storage/v1/object/public/photos/WhatsApp%20Image%202026-11-28%20at%202.55.21%20PM%20(1).jpeg',
+  'https://enyeoxeaonamsydulonn.supabase.co/storage/v1/object/public/photos/WhatsApp%20Image%202026-11-28%20at%202.55.21%20PM.jpeg',
+  'https://enyeoxeaonamsydulonn.supabase.co/storage/v1/object/public/photos/WhatsApp%20Image%202026-11-28%20at%202.55.22%20PM%20(1).jpeg',
+  'https://enyeoxeaonamsydulonn.supabase.co/storage/v1/object/public/photos/WhatsApp%20Image%202026-11-28%20at%202.55.22%20PM%20(2).jpeg',
+  'https://enyeoxeaonamsydulonn.supabase.co/storage/v1/object/public/photos/WhatsApp%20Image%202026-11-28%20at%202.55.22%20PM.jpeg',
+  'https://enyeoxeaonamsydulonn.supabase.co/storage/v1/object/public/photos/WhatsApp%20Image%202026-11-28%20at%202.55.23%20PM%20(1).jpeg',
+  'https://enyeoxeaonamsydulonn.supabase.co/storage/v1/object/public/photos/WhatsApp%20Image%202026-11-28%20at%202.55.23%20PM%20(2).jpeg',
+  'https://enyeoxeaonamsydulonn.supabase.co/storage/v1/object/public/photos/WhatsApp%20Image%202026-11-28%20at%202.55.23%20PM.jpeg',
+  'https://enyeoxeaonamsydulonn.supabase.co/storage/v1/object/public/photos/WhatsApp%20Image%202026-11-28%20at%202.55.24%20PM%20(1).jpeg',
+  'https://enyeoxeaonamsydulonn.supabase.co/storage/v1/object/public/photos/WhatsApp%20Image%202026-11-28%20at%202.55.24%20PM%20(2).jpeg',
+  'https://enyeoxeaonamsydulonn.supabase.co/storage/v1/object/public/photos/WhatsApp%20Image%202026-11-28%20at%202.55.24%20PM.jpeg',
+  'https://enyeoxeaonamsydulonn.supabase.co/storage/v1/object/public/photos/WhatsApp%20Image%202026-11-28%20at%202.55.25%20PM%20(1).jpeg',
+  'https://enyeoxeaonamsydulonn.supabase.co/storage/v1/object/public/photos/WhatsApp%20Image%202026-11-28%20at%202.55.25%20PM.jpeg',
+  'https://enyeoxeaonamsydulonn.supabase.co/storage/v1/object/public/photos/WhatsApp%20Image%202026-11-28%20at%202.55.26%20PM.jpeg',
+  'https://enyeoxeaonamsydulonn.supabase.co/storage/v1/object/public/photos/WhatsApp%20Image%202026-11-28%20at%202.55.27%20PM.jpeg',
+  'https://enyeoxeaonamsydulonn.supabase.co/storage/v1/object/public/photos/WhatsApp%20Image%202026-11-28%20at%202.55.28%20PM%20(1).jpeg',
+  'https://enyeoxeaonamsydulonn.supabase.co/storage/v1/object/public/photos/WhatsApp%20Image%202026-11-28%20at%202.55.28%20PM.jpeg',
+  'https://enyeoxeaonamsydulonn.supabase.co/storage/v1/object/public/photos/WhatsApp%20Image%202026-11-28%20at%202.55.29%20PM%20(1).jpeg',
+  'https://enyeoxeaonamsydulonn.supabase.co/storage/v1/object/public/photos/WhatsApp%20Image%202026-11-28%20at%202.55.29%20PM.jpeg',
+  'https://enyeoxeaonamsydulonn.supabase.co/storage/v1/object/public/photos/WhatsApp%20Image%202026-11-28%20at%202.55.30%20PM.jpeg',
+  'https://enyeoxeaonamsydulonn.supabase.co/storage/v1/object/public/photos/WhatsApp%20Image%202026-11-28%20at%202.55.31%20PM.jpeg',
+  'https://enyeoxeaonamsydulonn.supabase.co/storage/v1/object/public/photos/WhatsApp%20Image%202026-11-28%20at%202.55.32%20PM.jpeg',
+  'https://enyeoxeaonamsydulonn.supabase.co/storage/v1/object/public/photos/WhatsApp%20Image%202026-11-28%20at%202.55.33%20PM%20(1).jpeg',
+  'https://enyeoxeaonamsydulonn.supabase.co/storage/v1/object/public/photos/WhatsApp%20Image%202026-11-28%20at%202.55.33%20PM.jpeg',
+  'https://enyeoxeaonamsydulonn.supabase.co/storage/v1/object/public/photos/WhatsApp%20Image%202026-11-28%20at%202.55.35%20PM.jpeg',
+  'https://enyeoxeaonamsydulonn.supabase.co/storage/v1/object/public/photos/WhatsApp%20Image%202026-11-28%20at%202.55.36%20PM.jpeg',
+  'https://enyeoxeaonamsydulonn.supabase.co/storage/v1/object/public/photos/WhatsApp%20Image%202026-11-28%20at%202.55.37%20PM.jpeg',
+  'https://enyeoxeaonamsydulonn.supabase.co/storage/v1/object/public/photos/WhatsApp%20Image%202026-11-28%20at%202.55.38%20PM.jpeg',
+  'https://enyeoxeaonamsydulonn.supabase.co/storage/v1/object/public/photos/WhatsApp%20Image%202026-11-28%20at%202.55.40%20PM.jpeg',
+]
+
+// Fisher-Yates shuffle — no repeats since we have 31 photos and need only 14
+function shuffle<T>(arr: T[]): T[] {
+  const a = [...arr]
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1))
+    ;[a[i], a[j]] = [a[j], a[i]]
+  }
+  return a
+}
+const shuffled = shuffle(supabasePhotos)
 
 const frames = [
-  {
-    caption: 'Generative art poster concept',
-    src: import('/src/assets/frames/art-1987.jpg'),
-  },
-  {
-    caption: 'Generative art poster concept',
-    src: import('/src/assets/frames/art-dtyw.jpg'),
-  },
-  {
-    caption: 'Generative art poster concept',
-    src: import('/src/assets/frames/art-lines.jpg'),
-  },
-  {
-    caption: 'My first FOTD on FWA  ♥ (2012)',
-    src: import('/src/assets/frames/first-fwa.jpg'),
-  },
-  {
-    caption: 'Roaaaar!',
-    src: import('/src/assets/frames/roar.jpg'),
-  },
-  {
-    caption: 'Early age (2006) desk setup ',
-    src: import('/src/assets/frames/setup-2006.jpg'),
-  },
-  {
-    caption: '2016 desk setup',
-    src: import('/src/assets/frames/setup-2016.jpg'),
-  },
-  {
-    caption: '2020 desk setup',
-    src: import('/src/assets/frames/setup-2020.jpg'),
-  },
-  {
-    caption: 'Waaark Creative Robots',
-    src: import('/src/assets/frames/waaark.png'),
-  },
-  {
-    caption: '2011 portfolio',
-    src: import('/src/assets/frames/portfolio-2011.jpg'),
-  },
-  {
-    caption: '2014 portfolio',
-    src: import('/src/assets/frames/portfolio-2014.jpg'),
-  },
-  {
-    caption: '2017 portfolio (never released)',
-    src: import('/src/assets/frames/portfolio-2017.jpg'),
-  },
-  {
-    caption: '2021 portfolio',
-    src: import('/src/assets/frames/portfolio-2021.jpg'),
-  },
-  {
-    caption: 'Legos ♥',
-    src: import('/src/assets/frames/legos.jpg'),
-  },
+  { caption: 'The Chronicle', src: shuffled[0] },
+  { caption: 'The Chronicle', src: shuffled[1] },
+  { caption: 'The Chronicle', src: shuffled[2] },
+  { caption: 'The Chronicle', src: shuffled[3] },
+  { caption: 'The Chronicle', src: shuffled[4] },
+  { caption: 'The Chronicle', src: shuffled[5] },
+  { caption: 'The Chronicle', src: shuffled[6] },
+  { caption: 'The Chronicle', src: shuffled[7] },
+  { caption: 'The Chronicle', src: shuffled[8] },
+  { caption: 'The Chronicle', src: shuffled[9] },
+  { caption: 'The Chronicle', src: shuffled[10] },
+  { caption: 'The Chronicle', src: shuffled[11] },
+  { caption: 'The Chronicle', src: shuffled[12] },
+  { caption: 'The Chronicle', src: shuffled[13] },
 ]
 ---
 
@@ -81,7 +82,7 @@ const frames = [
       frames.map((frame, index) => (
         <div class="a-object a-object--frame">
           <figure class="a__inner">
-            <Image src={frame.src} alt={frame.caption} class="a__img" />
+            <img src={frame.src} alt={frame.caption} class="a__img" loading="lazy" decoding="async" />
             {/* <img
               loading="lazy"
               class="a__img"

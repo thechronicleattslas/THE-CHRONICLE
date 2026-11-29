@@ -1,131 +1,73 @@
 ---
 import WorkPreview from './WorkPreview.astro'
-import dummyVideo from '/src/assets/works/Dummy.mp4'
 
-const videos = Object.values(import.meta.glob<{ default: any }>('/src/assets/works/*.mp4', { eager: true }))
+const supabasePhotos = [
+  'https://enyeoxeaonamsydulonn.supabase.co/storage/v1/object/public/photos/WhatsApp%20Image%202026-11-28%20at%202.55.20%20PM%20(1).jpeg',
+  'https://enyeoxeaonamsydulonn.supabase.co/storage/v1/object/public/photos/WhatsApp%20Image%202026-11-28%20at%202.55.20%20PM.jpeg',
+  'https://enyeoxeaonamsydulonn.supabase.co/storage/v1/object/public/photos/WhatsApp%20Image%202026-11-28%20at%202.55.21%20PM%20(1).jpeg',
+  'https://enyeoxeaonamsydulonn.supabase.co/storage/v1/object/public/photos/WhatsApp%20Image%202026-11-28%20at%202.55.21%20PM.jpeg',
+  'https://enyeoxeaonamsydulonn.supabase.co/storage/v1/object/public/photos/WhatsApp%20Image%202026-11-28%20at%202.55.22%20PM%20(1).jpeg',
+  'https://enyeoxeaonamsydulonn.supabase.co/storage/v1/object/public/photos/WhatsApp%20Image%202026-11-28%20at%202.55.22%20PM%20(2).jpeg',
+  'https://enyeoxeaonamsydulonn.supabase.co/storage/v1/object/public/photos/WhatsApp%20Image%202026-11-28%20at%202.55.22%20PM.jpeg',
+  'https://enyeoxeaonamsydulonn.supabase.co/storage/v1/object/public/photos/WhatsApp%20Image%202026-11-28%20at%202.55.23%20PM%20(1).jpeg',
+  'https://enyeoxeaonamsydulonn.supabase.co/storage/v1/object/public/photos/WhatsApp%20Image%202026-11-28%20at%202.55.23%20PM%20(2).jpeg',
+  'https://enyeoxeaonamsydulonn.supabase.co/storage/v1/object/public/photos/WhatsApp%20Image%202026-11-28%20at%202.55.23%20PM.jpeg',
+  'https://enyeoxeaonamsydulonn.supabase.co/storage/v1/object/public/photos/WhatsApp%20Image%202026-11-28%20at%202.55.24%20PM%20(1).jpeg',
+  'https://enyeoxeaonamsydulonn.supabase.co/storage/v1/object/public/photos/WhatsApp%20Image%202026-11-28%20at%202.55.24%20PM%20(2).jpeg',
+  'https://enyeoxeaonamsydulonn.supabase.co/storage/v1/object/public/photos/WhatsApp%20Image%202026-11-28%20at%202.55.24%20PM.jpeg',
+  'https://enyeoxeaonamsydulonn.supabase.co/storage/v1/object/public/photos/WhatsApp%20Image%202026-11-28%20at%202.55.25%20PM%20(1).jpeg',
+  'https://enyeoxeaonamsydulonn.supabase.co/storage/v1/object/public/photos/WhatsApp%20Image%202026-11-28%20at%202.55.25%20PM.jpeg',
+  'https://enyeoxeaonamsydulonn.supabase.co/storage/v1/object/public/photos/WhatsApp%20Image%202026-11-28%20at%202.55.26%20PM.jpeg',
+  'https://enyeoxeaonamsydulonn.supabase.co/storage/v1/object/public/photos/WhatsApp%20Image%202026-11-28%20at%202.55.27%20PM.jpeg',
+  'https://enyeoxeaonamsydulonn.supabase.co/storage/v1/object/public/photos/WhatsApp%20Image%202026-11-28%20at%202.55.28%20PM%20(1).jpeg',
+  'https://enyeoxeaonamsydulonn.supabase.co/storage/v1/object/public/photos/WhatsApp%20Image%202026-11-28%20at%202.55.28%20PM.jpeg',
+  'https://enyeoxeaonamsydulonn.supabase.co/storage/v1/object/public/photos/WhatsApp%20Image%202026-11-28%20at%202.55.29%20PM%20(1).jpeg',
+  'https://enyeoxeaonamsydulonn.supabase.co/storage/v1/object/public/photos/WhatsApp%20Image%202026-11-28%20at%202.55.29%20PM.jpeg',
+  'https://enyeoxeaonamsydulonn.supabase.co/storage/v1/object/public/photos/WhatsApp%20Image%202026-11-28%20at%202.55.30%20PM.jpeg',
+  'https://enyeoxeaonamsydulonn.supabase.co/storage/v1/object/public/photos/WhatsApp%20Image%202026-11-28%20at%202.55.31%20PM.jpeg',
+  'https://enyeoxeaonamsydulonn.supabase.co/storage/v1/object/public/photos/WhatsApp%20Image%202026-11-28%20at%202.55.32%20PM.jpeg',
+  'https://enyeoxeaonamsydulonn.supabase.co/storage/v1/object/public/photos/WhatsApp%20Image%202026-11-28%20at%202.55.33%20PM%20(1).jpeg',
+  'https://enyeoxeaonamsydulonn.supabase.co/storage/v1/object/public/photos/WhatsApp%20Image%202026-11-28%20at%202.55.33%20PM.jpeg',
+  'https://enyeoxeaonamsydulonn.supabase.co/storage/v1/object/public/photos/WhatsApp%20Image%202026-11-28%20at%202.55.35%20PM.jpeg',
+  'https://enyeoxeaonamsydulonn.supabase.co/storage/v1/object/public/photos/WhatsApp%20Image%202026-11-28%20at%202.55.36%20PM.jpeg',
+  'https://enyeoxeaonamsydulonn.supabase.co/storage/v1/object/public/photos/WhatsApp%20Image%202026-11-28%20at%202.55.37%20PM.jpeg',
+  'https://enyeoxeaonamsydulonn.supabase.co/storage/v1/object/public/photos/WhatsApp%20Image%202026-11-28%20at%202.55.38%20PM.jpeg',
+  'https://enyeoxeaonamsydulonn.supabase.co/storage/v1/object/public/photos/WhatsApp%20Image%202026-11-28%20at%202.55.40%20PM.jpeg',
+]
 
-// Yeah, this should probably be in a CMS or content file.
-// But it’s my site, and editing it in code is faster than setting up yet another headless something.
-// Sometimes "quick and dirty" wins. Don’t @ me.
-const info = {
-  Pen: {
-    title: 'Editorial',
-    site: '#',
-  },
-  Dummy1: {
-    title: 'Issue 01: Beginnings',
-    site: '#',
-  },
-  Dummy2: {
-    title: 'Issue 02: Perspectives',
-    site: '#',
-  },
-  Dummy3: {
-    title: 'Issue 03: Horizons',
-    site: '#',
-  },
-  Dummy4: {
-    title: 'Issue 04: Voices',
-    site: '#',
-  },
-  Dummy5: {
-    title: 'Issue 05: Impact',
-    site: '#',
-  },
-  Dummy6: {
-    title: 'Issue 06: Legacy',
-    site: '#',
-  },
-  Dummy7: {
-    title: 'Issue 07: Future',
-    site: '#',
-  },
-  Dummy8: {
-    title: 'Issue 08: abstract',
-    site: '#',
-  },
-  Dummy9: {
-    title: 'Issue 09: Design',
-    site: '#',
-  },
-  Dummy10: {
-    title: 'Issue 10: Culture',
-    site: '#',
+function shuffle<T>(array: T[]): T[] {
+  const arr = [...array]
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1))
+    ;[arr[i], arr[j]] = [arr[j], arr[i]]
   }
+  return arr
 }
 
-let projects = []
-let pens = []
+const captions = [
+  'Issue 01: Beginnings',
+  'Issue 02: Perspectives',
+  'Issue 03: Horizons',
+  'Issue 04: Voices',
+  'Issue 05: Impact',
+  'Issue 06: Legacy',
+  'Editorial',
+  'Issue 07: Future',
+  'Issue 08: Abstract',
+  'Issue 09: Design',
+  'Issue 10: Culture',
+  'Editorial',
+  'The Chronicle',
+  'Beyond The Years',
+]
 
-// I removed the video loops to keep the repo lightweight.
-// But this is where I normally fetch and assign the videos for each project in the portfolio.
-videos.forEach((video, index) => {
-  const src = video.default
-
-  const key = src.split('-')[0].split('/').pop()
-  const project = info[key]
-  if (!project) return
-  const caption = project.title
-  const site = project.site
-
-  if (key === 'Pen') {
-    pens.push({
-      caption,
-      site,
-      src,
-    })
-  } else {
-    projects.push({
-      caption,
-      site,
-      src,
-    })
-  }
-})
-
-// Create dummy projects with 2 videos each
-for (let i = 1; i <= 6; i++) {
-  const key = `Dummy${i}`
-  const project = info[key] || info['Dummy1'] // Fallback
-  // if (!project) continue
-
-  for (let j = 0; j < 2; j++) {
-    projects.push({
-      caption: `${project.title} - Part ${j + 1}`,
-      site: project.site,
-      src: dummyVideo
-    })
-  }
-}
-
-function shuffle(array) {
-  let currentIndex = array.length
-
-  while (currentIndex != 0) {
-    let randomIndex = Math.floor(Math.random() * currentIndex)
-    currentIndex--
-    ;[array[currentIndex], array[randomIndex]] = [
-      array[randomIndex],
-      array[currentIndex],
-    ]
-  }
-}
-
-shuffle(projects)
-
-// Add pens in between projects regularly
-let works = []
-let chunkSize = Math.floor(projects.length / pens.length)
-let i = 0
-let j = 0
-while (i < projects.length) {
-  works.push(projects[i])
-  if (j < pens.length && (i + 1) % chunkSize === 0) {
-    works.push(pens[j])
-    j++
-  }
-  i++
-}
+// Shuffle all 31 photos and pick 14 unique ones (no repeats)
+const shuffledPhotos = shuffle(supabasePhotos)
+const works = captions.map((caption, index) => ({
+  caption,
+  site: '#',
+  src: shuffledPhotos[index],
+}))
 ---
 
 <section id="work" class="s-work" data-intersect>

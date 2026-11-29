@@ -26,8 +26,9 @@ import '../../styles/global.scss'
       crossorigin="anonymous"
     />
 
-    <!-- Load PDF.js from CDN -->
+    <!-- Load PDF.js & StPageFlip from CDN -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" is:inline></script>
+    <script src="https://cdn.jsdelivr.net/npm/page-flip@2.0.7/dist/js/page-flip.browser.min.js" is:inline></script>
 
     <style lang="scss" is:global>
       * {
@@ -311,7 +312,6 @@ import '../../styles/global.scss'
         transform-style: preserve-3d;
         will-change: transform;
         filter: drop-shadow(0 15px 35px rgba(0, 0, 0, 0.55));
-        transition: transform 0.6s cubic-bezier(0.25, 1, 0.5, 1);
       }
 
       /* Center Spine Seam */
@@ -375,8 +375,7 @@ import '../../styles/global.scss'
           position: absolute;
           inset: 0;
           pointer-events: none;
-          opacity: 0;
-          transition: opacity 0.1s ease;
+          opacity: var(--flip-shadow, 0);
           border-radius: inherit;
         }
       }
@@ -390,9 +389,10 @@ import '../../styles/global.scss'
         &::after {
           background: linear-gradient(
             to left,
-            rgba(0, 0, 0, 0.22) 0%,
-            rgba(0, 0, 0, 0.05) 25%,
-            transparent 50%
+            rgba(0, 0, 0, 0.28) 0%,
+            rgba(0, 0, 0, 0.08) 30%,
+            rgba(255, 255, 255, 0.08) 65%,
+            transparent 100%
           );
         }
       }
@@ -405,16 +405,12 @@ import '../../styles/global.scss'
         &::after {
           background: linear-gradient(
             to right,
-            rgba(0, 0, 0, 0.22) 0%,
-            rgba(0, 0, 0, 0.05) 25%,
-            transparent 50%
+            rgba(0, 0, 0, 0.28) 0%,
+            rgba(0, 0, 0, 0.08) 30%,
+            rgba(255, 255, 255, 0.08) 65%,
+            transparent 100%
           );
         }
-      }
-
-      .sheet.is-flipping .page-front::after,
-      .sheet.is-flipping .page-back::after {
-        opacity: 0.6;
       }
 
       /* Inner Canvas styling */
@@ -424,6 +420,28 @@ import '../../styles/global.scss'
         object-fit: fill;
         display: block;
         background: #fbf8f3;
+      }
+
+      /* StPageFlip realistic curling page styling */
+      .book-workspace.is-zoomed .book {
+        pointer-events: none;
+      }
+
+      .stf-page {
+        background: #fbf8f3;
+        overflow: hidden;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: inset 0 0 24px rgba(0, 0, 0, 0.04);
+
+        canvas {
+          width: 100%;
+          height: 100%;
+          object-fit: fill;
+          display: block;
+          background: #fbf8f3;
+        }
       }
 
       /* Fallback/Blank/Cover Backings */
@@ -848,9 +866,12 @@ import '../../styles/global.scss'
 
       // State Management
       let pdfDoc: any = null;
+      let pageFlip: any = null;
       let totalPages = 0;
+      let totalBookPages = 0;
       let totalSheets = 0;
-      let currentSheetIndex = 0; // 0 = cover unflipped (showing page 1 on right)
+      let currentPageIndex = 0; // 0-based page index in StPageFlip
+      let currentSheetIndex = 0;
       let pageAspectRatio = 0.707; // Standard portrait aspect ratio fallback
       let isFlipping = false;
 
@@ -994,6 +1015,7 @@ import '../../styles/global.scss'
           }
 
           totalPages = pdfDoc.numPages;
+          totalBookPages = totalPages > 1 && totalPages % 2 === 1 ? totalPages + 1 : totalPages;
           totalSheets = Math.ceil((totalPages + 1) / 2);
 
           // Determine page aspect ratio from first page
@@ -1001,11 +1023,11 @@ import '../../styles/global.scss'
           const viewport = firstPage.getViewport({ scale: 1.0 });
           pageAspectRatio = viewport.width / viewport.height;
 
-          // Build book DOM structure
-          buildBookSheets();
-
-          // Sizing calculation
+          // Sizing calculation before initializing StPageFlip
           computeBaseDimensions();
+
+          // Build book DOM structure & initialize StPageFlip
+          buildBookSheets();
 
           // Render first batch of pages
           await ensureSheetsRendered(0);
@@ -1018,7 +1040,6 @@ import '../../styles/global.scss'
           }, 450);
 
           updateUI();
-          updateBookCentering(false);
 
         } catch (err) {
           console.error('Error initializing PDF viewer:', err);
@@ -1039,39 +1060,55 @@ import '../../styles/global.scss'
       });
 
       // ----------------------------------------------------
-      // 2. Build 3D Flipbook Sheets & DOM Structure
+      // 2. Build StPageFlip Pages & DOM Structure
       // ----------------------------------------------------
       function buildBookSheets() {
         book.innerHTML = '';
 
-        for (let k = 1; k <= totalSheets; k++) {
-          const sheet = document.createElement('div');
-          sheet.className = 'sheet';
-          sheet.id = `sheet-${k}`;
-          sheet.dataset.sheetIndex = String(k);
-          sheet.style.zIndex = String(totalSheets - k + 1);
+        for (let p = 1; p <= totalBookPages; p++) {
+          const pageEl = document.createElement('div');
+          pageEl.className = 'stf-page';
+          pageEl.id = `page-${p}`;
+          pageEl.dataset.density = 'soft';
+          book.appendChild(pageEl);
+        }
 
-          const pageFront = document.createElement('div');
-          pageFront.className = 'page-front';
-          pageFront.id = `page-${2 * k - 1}`;
+        const singlePageW = Math.max(200, Math.round(baseSpreadW / 2));
+        const singlePageH = Math.max(280, Math.round(baseSpreadH));
 
-          const pageBack = document.createElement('div');
-          pageBack.className = 'page-back';
-          pageBack.id = `page-${2 * k}`;
+        // @ts-ignore
+        const PageFlip = window.St?.PageFlip;
+        if (PageFlip) {
+          pageFlip = new PageFlip(book, {
+            width: singlePageW,
+            height: singlePageH,
+            size: 'fixed',
+            minWidth: 200,
+            maxWidth: 1600,
+            minHeight: 280,
+            maxHeight: 2000,
+            showCover: true,
+            maxShadowOpacity: 0.55,
+            mobileScrollSupport: false,
+            flippingTime: 850,
+            useMouseEvents: true,
+            clickEventForward: true,
+            usePortrait: window.innerWidth <= 768,
+            startZIndex: 0,
+            autoSize: false,
+            drawShadow: true,
+          });
 
-          sheet.appendChild(pageFront);
-          sheet.appendChild(pageBack);
-          book.appendChild(sheet);
+          pageFlip.loadFromHTML(book.querySelectorAll('.stf-page'));
 
-          // Initialize sheet 3D transform via GSAP
-          gsap.set(sheet, {
-            rotateY: 0,
-            rotateX: 0,
-            rotateZ: 0,
-            z: 0,
-            scale: 1,
-            transformPerspective: 2000,
-            force3D: true,
+          pageFlip.on('flip', (e: any) => {
+            currentPageIndex = e.data;
+            currentSheetIndex = pageNumToSheetIndex(currentPageIndex + 1);
+            updateUI();
+          });
+
+          pageFlip.on('changeState', (e: any) => {
+            isFlipping = e.data === 'flipping';
           });
         }
 
@@ -1080,80 +1117,36 @@ import '../../styles/global.scss'
         scrubber.max = String(totalPages);
         scrubber.value = '1';
         scrubMax.textContent = String(totalPages);
-
-        // Click on sheet to turn page (only when not zoomed in)
-        book.addEventListener('click', (e) => {
-          if (isFlipping || zoomScale > 1.08) return;
-          const target = e.target as HTMLElement;
-          if (target.closest('button, a, input, select')) return;
-
-          const sheet = target.closest('.sheet') as HTMLElement | null;
-          if (!sheet) return;
-
-          const k = parseInt(sheet.dataset.sheetIndex || '0', 10);
-          if (!k) return;
-
-          if (k === currentSheetIndex) {
-            flipBackward();
-          } else if (k === currentSheetIndex + 1) {
-            flipForward();
-          }
-        });
       }
 
       // ----------------------------------------------------
       // 3. Virtual Windowed Canvas Rendering Engine (Crash-Proof)
       // ----------------------------------------------------
-      // Keep only active and immediate neighbor sheets rendered (max 6 pages in memory)
-      async function ensureSheetsRendered(centerSheet: number) {
-        const minVisibleSheet = Math.max(1, centerSheet - 1);
-        const maxVisibleSheet = Math.min(totalSheets, centerSheet + 1);
+      // Keep only active and immediate neighbor pages rendered
+      async function ensureSheetsRendered(pageIdx: number) {
+        const centerPage = pageIdx + 1;
+        const minVisiblePage = Math.max(1, centerPage - 2);
+        const maxVisiblePage = Math.min(totalBookPages, centerPage + 3);
 
-        // 1. Render required visible & adjacent sheets
-        for (let k = minVisibleSheet; k <= maxVisibleSheet; k++) {
-          await renderSheet(k);
+        for (let p = minVisiblePage; p <= maxVisiblePage; p++) {
+          const container = document.getElementById(`page-${p}`);
+          if (container) await renderSinglePage(p, container);
         }
 
-        // 2. Memory cleanup: unload canvases for sheets that are far away from viewport
-        for (let k = 1; k <= totalSheets; k++) {
-          if (k < minVisibleSheet - 1 || k > maxVisibleSheet + 1) {
-            unloadSheet(k);
+        // Memory cleanup: unload canvases for pages far away from viewport
+        for (let p = 1; p <= totalBookPages; p++) {
+          if (p < minVisiblePage - 2 || p > maxVisiblePage + 2) {
+            unloadPage(p);
           }
         }
       }
 
-      function unloadSheet(k: number) {
-        const sheet = document.getElementById(`sheet-${k}`);
-        if (!sheet) return;
-
-        const frontIdx = 2 * k - 1;
-        const backIdx = 2 * k;
-
-        const frontContainer = sheet.querySelector('.page-front') as HTMLElement;
-        const backContainer = sheet.querySelector('.page-back') as HTMLElement;
-
-        if (frontContainer && renderedPages.has(frontIdx)) {
-          frontContainer.innerHTML = '';
-          renderedPages.delete(frontIdx);
+      function unloadPage(p: number) {
+        const container = document.getElementById(`page-${p}`);
+        if (container && renderedPages.has(p)) {
+          container.innerHTML = '';
+          renderedPages.delete(p);
         }
-        if (backContainer && renderedPages.has(backIdx)) {
-          backContainer.innerHTML = '';
-          renderedPages.delete(backIdx);
-        }
-      }
-
-      async function renderSheet(k: number) {
-        const sheet = document.getElementById(`sheet-${k}`);
-        if (!sheet) return;
-
-        const frontIdx = 2 * k - 1;
-        const backIdx = 2 * k;
-
-        const frontContainer = sheet.querySelector('.page-front') as HTMLElement;
-        const backContainer = sheet.querySelector('.page-back') as HTMLElement;
-
-        if (frontContainer) await renderSinglePage(frontIdx, frontContainer);
-        if (backContainer) await renderSinglePage(backIdx, backContainer);
       }
 
       async function renderSinglePage(pageNum: number, container: HTMLElement) {
@@ -1249,201 +1242,27 @@ import '../../styles/global.scss'
 
       // Centering shift: when viewing Cover (Sheet 0), push book left by -25% so cover is centered.
       // When viewing Back cover (Sheet totalSheets), push right by +25%.
-      function getCenteringOffsetX(): number {
-        if (currentSheetIndex === 0) {
-          return -baseSpreadW * 0.25;
-        } else if (currentSheetIndex === totalSheets) {
-          return baseSpreadW * 0.25;
-        }
-        return 0;
-      }
-
-      function updateBookCentering(animate = true) {
-        const targetX = getCenteringOffsetX();
-        if (animate) {
-          gsap.to(book, {
-            x: targetX,
-            duration: 0.7,
-            ease: 'power3.out',
-          });
-        } else {
-          gsap.set(book, { x: targetX });
-        }
-      }
-
       // ----------------------------------------------------
-      // 5. Page Turn Animations (Smooth 3D Flip Engine)
+      // 5. Page Turn Controls (StPageFlip Practical Page Curl)
       // ----------------------------------------------------
       function flipForward() {
-        if (isFlipping || currentSheetIndex >= totalSheets) return;
-
-        const nextSheetIdx = currentSheetIndex + 1;
-        const sheet = document.getElementById(`sheet-${nextSheetIdx}`);
-        if (!sheet) return;
-
-        isFlipping = true;
-        setNavControlsLocked(true);
-
-        sheet.classList.add('is-flipping');
-        updateZIndexes(sheet);
-
-        const flipDuration = 0.85;
-
-        const tl = gsap.timeline({
-          onComplete: () => {
-            sheet.classList.remove('is-flipping');
-            sheet.classList.add('flipped');
-            gsap.set(sheet, { rotateY: -180, rotateX: 0, rotateZ: 0, z: 0, scale: 1 });
-            currentSheetIndex = nextSheetIdx;
-            updateZIndexes(null);
-            updateUI();
-            updateBookCentering(true);
-            isFlipping = false;
-            setNavControlsLocked(false);
-          },
-        });
-
-        // 1. Primary rotation
-        tl.to(sheet, {
-          rotateY: -180,
-          duration: flipDuration,
-          ease: 'power2.inOut',
-        }, 0);
-
-        // 2. Paper lift along Z axis
-        tl.to(sheet, {
-          z: 38,
-          duration: flipDuration * 0.45,
-          ease: 'power2.out',
-        }, 0);
-        tl.to(sheet, {
-          z: 0,
-          duration: flipDuration * 0.55,
-          ease: 'power2.in',
-        }, flipDuration * 0.45);
-
-        // 3. Subtle organic page bend
-        tl.to(sheet, {
-          rotateX: -4,
-          duration: flipDuration * 0.4,
-          ease: 'sine.out',
-        }, 0);
-        tl.to(sheet, {
-          rotateX: 0,
-          duration: flipDuration * 0.6,
-          ease: 'sine.inOut',
-        }, flipDuration * 0.4);
+        if (!pageFlip || isFlipping) return;
+        pageFlip.flipNext('bottom');
       }
 
       function flipBackward() {
-        if (isFlipping || currentSheetIndex <= 0) return;
-
-        const prevSheetIdx = currentSheetIndex;
-        const sheet = document.getElementById(`sheet-${prevSheetIdx}`);
-        if (!sheet) return;
-
-        isFlipping = true;
-        setNavControlsLocked(true);
-
-        sheet.classList.add('is-flipping');
-        updateZIndexes(sheet);
-
-        const flipDuration = 0.85;
-
-        const tl = gsap.timeline({
-          onComplete: () => {
-            sheet.classList.remove('is-flipping');
-            sheet.classList.remove('flipped');
-            gsap.set(sheet, { rotateY: 0, rotateX: 0, rotateZ: 0, z: 0, scale: 1 });
-            currentSheetIndex = prevSheetIdx - 1;
-            updateZIndexes(null);
-            updateUI();
-            updateBookCentering(true);
-            isFlipping = false;
-            setNavControlsLocked(false);
-          },
-        });
-
-        // 1. Primary reverse rotation
-        tl.to(sheet, {
-          rotateY: 0,
-          duration: flipDuration,
-          ease: 'power2.inOut',
-        }, 0);
-
-        // 2. Paper lift along Z axis
-        tl.to(sheet, {
-          z: 38,
-          duration: flipDuration * 0.45,
-          ease: 'power2.out',
-        }, 0);
-        tl.to(sheet, {
-          z: 0,
-          duration: flipDuration * 0.55,
-          ease: 'power2.in',
-        }, flipDuration * 0.45);
-
-        // 3. Subtle organic page bend
-        tl.to(sheet, {
-          rotateX: 4,
-          duration: flipDuration * 0.4,
-          ease: 'sine.out',
-        }, 0);
-        tl.to(sheet, {
-          rotateX: 0,
-          duration: flipDuration * 0.6,
-          ease: 'sine.inOut',
-        }, flipDuration * 0.4);
+        if (!pageFlip || isFlipping) return;
+        pageFlip.flipPrev('bottom');
       }
 
-      function jumpToSheet(targetIndex: number) {
-        if (isFlipping || targetIndex === currentSheetIndex) return;
-
-        const fromIndex = currentSheetIndex;
-        if (targetIndex > fromIndex) {
-          for (let i = 1; i <= targetIndex; i++) {
-            const sheet = document.getElementById(`sheet-${i}`);
-            if (sheet) {
-              gsap.set(sheet, { rotateY: -180, rotateX: 0, rotateZ: 0, z: 0, scale: 1 });
-              sheet.classList.add('flipped');
-            }
-          }
-        } else {
-          for (let i = targetIndex + 1; i <= totalSheets; i++) {
-            const sheet = document.getElementById(`sheet-${i}`);
-            if (sheet) {
-              gsap.set(sheet, { rotateY: 0, rotateX: 0, rotateZ: 0, z: 0, scale: 1 });
-              sheet.classList.remove('flipped');
-            }
-          }
-        }
-
-        currentSheetIndex = targetIndex;
-        updateZIndexes(null);
+      function jumpToPage(targetPageIdx: number) {
+        if (!pageFlip) return;
+        const clamped = Math.max(0, Math.min(totalBookPages - 1, targetPageIdx));
+        if (clamped === currentPageIndex) return;
+        pageFlip.turnToPage(clamped);
+        currentPageIndex = clamped;
+        currentSheetIndex = pageNumToSheetIndex(currentPageIndex + 1);
         updateUI();
-        updateBookCentering(true);
-      }
-
-      function updateZIndexes(animatingSheet: HTMLElement | null) {
-        for (let k = 1; k <= totalSheets; k++) {
-          const sheet = document.getElementById(`sheet-${k}`);
-          if (!sheet) continue;
-
-          if (sheet === animatingSheet) {
-            sheet.style.zIndex = '500';
-          } else if (sheet.classList.contains('flipped')) {
-            sheet.style.zIndex = String(totalSheets + k);
-          } else {
-            sheet.style.zIndex = String((totalSheets - k + 1) * 2);
-          }
-        }
-      }
-
-      function setNavControlsLocked(locked: boolean) {
-        const els = [btnFirst, btnPrev, btnNext, btnLast, hotspotPrev, hotspotNext, scrubber];
-        els.forEach((el) => {
-          if (el) el.style.pointerEvents = locked ? 'none' : '';
-        });
       }
 
       function pageNumToSheetIndex(pageNum: number): number {
@@ -1452,28 +1271,29 @@ import '../../styles/global.scss'
       }
 
       function updateUI() {
-        ensureSheetsRendered(currentSheetIndex);
+        ensureSheetsRendered(currentPageIndex);
+
+        const isAtStart = currentPageIndex === 0;
+        const isAtEnd = currentPageIndex >= totalPages - 1;
 
         // Update Buttons
-        btnPrev.disabled = currentSheetIndex === 0;
-        btnFirst.disabled = currentSheetIndex === 0;
-        btnNext.disabled = currentSheetIndex === totalSheets;
-        btnLast.disabled = currentSheetIndex === totalSheets;
+        btnPrev.disabled = isAtStart;
+        btnFirst.disabled = isAtStart;
+        btnNext.disabled = isAtEnd;
+        btnLast.disabled = isAtEnd;
 
         // Scrubber update
-        if (currentSheetIndex === 0) {
-          scrubber.value = '1';
-        } else {
-          scrubber.value = String(Math.min(totalPages, 2 * currentSheetIndex));
-        }
+        scrubber.value = String(Math.min(totalPages, currentPageIndex + 1));
 
         // Page Indicator text
-        if (currentSheetIndex === 0) {
+        const p1 = currentPageIndex + 1;
+        if (currentPageIndex === 0) {
           pageIndicator.textContent = `Page 1 of ${totalPages} (Cover)`;
-        } else if (currentSheetIndex === totalSheets) {
+        } else if (p1 >= totalPages) {
           pageIndicator.textContent = `Page ${totalPages} of ${totalPages} (Back)`;
+        } else if (window.innerWidth <= 768) {
+          pageIndicator.textContent = `Page ${p1} of ${totalPages}`;
         } else {
-          const p1 = 2 * currentSheetIndex;
           const p2 = Math.min(totalPages, p1 + 1);
           if (p1 === p2) {
             pageIndicator.textContent = `Page ${p1} of ${totalPages}`;
@@ -1606,15 +1426,6 @@ import '../../styles/global.scss'
       window.addEventListener('mouseup', (e: MouseEvent) => {
         if (!isMouseDown) return;
         isMouseDown = false;
-
-        if (zoomScale <= 1.05 && hasDraggedSignificantly) {
-          const dx = e.clientX - mouseStartX;
-          if (dx < -60) {
-            flipForward();
-          } else if (dx > 60) {
-            flipBackward();
-          }
-        }
       });
 
       // Mouse Wheel Zoom (Ctrl + Wheel or Trackpad Pinch)
@@ -1740,10 +1551,10 @@ import '../../styles/global.scss'
       // ----------------------------------------------------
       // 8. Event Listeners & Controls
       // ----------------------------------------------------
-      btnFirst.addEventListener('click', () => jumpToSheet(0));
+      btnFirst.addEventListener('click', () => jumpToPage(0));
       btnPrev.addEventListener('click', flipBackward);
       btnNext.addEventListener('click', flipForward);
-      btnLast.addEventListener('click', () => jumpToSheet(totalSheets));
+      btnLast.addEventListener('click', () => jumpToPage(totalPages - 1));
 
       hotspotPrev.addEventListener('click', flipBackward);
       hotspotNext.addEventListener('click', flipForward);
@@ -1755,7 +1566,7 @@ import '../../styles/global.scss'
 
       scrubber.addEventListener('input', (e) => {
         const val = parseInt((e.target as HTMLInputElement).value, 10);
-        jumpToSheet(pageNumToSheetIndex(val));
+        jumpToPage(val - 1);
       });
 
       // Keyboard Controls
@@ -1780,7 +1591,6 @@ import '../../styles/global.scss'
         clearTimeout(resizeTimer);
         resizeTimer = setTimeout(() => {
           computeBaseDimensions();
-          updateBookCentering(false);
         }, 120);
       });
 

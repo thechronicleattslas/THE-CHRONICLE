@@ -11,9 +11,7 @@ import ContactModal from '../components/ContactModal.astro'
 import '../styles/global.scss'
 
 // =========================================================================
-// SYNTHETIC PAST MEMBERS DATA
-// When real data is ready, simply replace or update the records in this array!
-// Each record supports a photo URL (or local path e.g. /images/members/name.jpg).
+// PAST MEMBERS DATA
 // =========================================================================
 export interface PastMember {
   id: string
@@ -147,9 +145,8 @@ const pastMembers: PastMember[] = [
           <section class="intro">
             <div class="intro-container">
               <span class="intro-badge">The Chronicle Archives</span>
-              <h1 class="intro-heading">Built different, remembered in ink</h1>
               <p class="intro-subtext">
-                Honoring the past members, editors, artists, and creators who laid the foundation for everything we publish today.
+                Our website would be incomplete without mentioning a few names who, while no longer part of our magazine, were a huge part of it. From running the magazine to making illustrations, all their contributions made it possible to publish on time without fail.
               </p>
               <div class="intro-scroll-indicator" aria-hidden="true">
                 <span class="scroll-label">Scroll to explore</span>
@@ -244,7 +241,7 @@ const pastMembers: PastMember[] = [
                 </p>
                 <div class="spotlight-alumni-stat">
                   <span class="stat-number">30+</span>
-                  <span class="stat-label">Past Contributors & Alumni Mentors</span>
+                  <span class="stat-label">Past Contributors</span>
                 </div>
               </div>
             </div>
@@ -254,7 +251,7 @@ const pastMembers: PastMember[] = [
           <section class="outro">
             <div class="outro-container">
               <span class="outro-badge">Pass The Torch</span>
-              <h1 class="outro-heading">Every story needs a next chapter</h1>
+              <h1 class="outro-heading">A special thanks to our past members:</h1>
               <p class="outro-subtext">
                 Browse our published magazine editions or get in touch to reconnect with the society.
               </p>

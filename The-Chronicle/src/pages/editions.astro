@@ -5,27 +5,60 @@ import CustomScrollbar from '../components/CustomScrollbar.astro'
 import ContactModal from '../components/ContactModal.astro'
 import '../styles/global.scss'
 
+// Add new editions at the TOP of this list (newest first).
+// - Card 1 automatically shows the newest edition (index 0).
+// - Card 2 automatically shows the previous edition's cover and opens a selectable list of all previous editions.
 const editions = [
-  { title: "The Beginning", subtitle: "Issue 01: The Beginning", file: "/editions/view-pdf?pdf=https%3A%2F%2Fsainifreelance1207-maker.github.io%2Fmagazine%2FThe%2520Chronicle%2520%25231.pdf", cover: "https://sainifreelance1207-maker.github.io/magazine/front%20(2).png" },
-  { title: "Beyond The Years", subtitle: "Issue 02: Beyond The Years", file: "/editions/view-pdf?pdf=https%3A%2F%2Fsainifreelance1207-maker.github.io%2Fmagazine%2FThe%2520Chronicle%25202nd%2520Issue_%2520Beyond%2520The%2520Years_compressed.pdf&title=Beyond%20The%20Years", cover: "/images/editions/edition-2.jpg" },
+  {
+    title: "Beyond The Years",
+    subtitle: "Issue 02: Beyond The Years",
+    file: "/editions/view-pdf?pdf=https%3A%2F%2Fenyeoxeaonamsydulonn.supabase.co%2Fstorage%2Fv1%2Fobject%2Fpublic%2Feditions%2FThe%2520Chronicle%2520-2.pdf&title=Beyond%20The%20Years",
+    cover: "/images/editions/edition-2.jpg",
+  },
+  {
+    title: "The Beginning",
+    subtitle: "Issue 01: The Beginning",
+    file: "/editions/view-pdf?pdf=https%3A%2F%2Fenyeoxeaonamsydulonn.supabase.co%2Fstorage%2Fv1%2Fobject%2Fpublic%2Feditions%2FThe%2520Chronicle%25201.pdf&title=The%20Beginning",
+    cover: "https://sainifreelance1207-maker.github.io/magazine/front%20(2).png",
+  },
 ];
 
+const latestEdition = editions[0];
+const previousEditions = editions.slice(1);
+const featuredArchive = previousEditions[0] || latestEdition;
+
 const magazinePhotos = [
-  "https://sainifreelance1207-maker.github.io/magazine/090d6567-3b40-46a8-9304-8e95b5fa2dcb.jpg",
-  "https://sainifreelance1207-maker.github.io/magazine/241db905-0636-4e49-821c-a8b2ea3463d4.jpg",
-  "https://sainifreelance1207-maker.github.io/magazine/2ab504d7-c8ef-41be-a6b9-530371bf1352.jpg",
-  "https://sainifreelance1207-maker.github.io/magazine/3193f4b5-52a7-48fb-8dc4-1f3a9917995f.jpg",
-  "https://sainifreelance1207-maker.github.io/magazine/54c97971-920c-423e-becf-382e0dc088bf.jpg",
-  "https://sainifreelance1207-maker.github.io/magazine/56c8831e-6ac5-44f9-a31b-d949160e62b3.jpg",
-  "https://sainifreelance1207-maker.github.io/magazine/6cb96537-c013-4a54-ab36-52e42b97da7c.jpg",
-  "https://sainifreelance1207-maker.github.io/magazine/71e95098-4ba2-4e86-bca3-4896761daabd.jpg",
-  "https://sainifreelance1207-maker.github.io/magazine/977614e0-9811-40df-acbe-85961056053f.jpg",
-  "https://sainifreelance1207-maker.github.io/magazine/a516b1e6-03b9-43ee-83cc-1ff74743e093.jpg",
-  "https://sainifreelance1207-maker.github.io/magazine/c12146d2-fe22-4398-b879-d7cf1f2a0b48.jpg",
-  "https://sainifreelance1207-maker.github.io/magazine/c3ca90c9-88ef-4f84-b308-5c0a1be6bdd0.jpg",
-  "https://sainifreelance1207-maker.github.io/magazine/d947a35d-a8be-448c-92b7-2e8cd0393f81.jpg",
-  "https://sainifreelance1207-maker.github.io/magazine/ea876b39-7598-444f-9bac-1984feec85ae.jpg",
-  "https://sainifreelance1207-maker.github.io/magazine/fd5dffac-d374-4e64-8f31-44c15006a9ba.jpg",
+  "https://enyeoxeaonamsydulonn.supabase.co/storage/v1/object/public/photos/WhatsApp%20Image%202026-11-28%20at%202.55.20%20PM%20(1).jpeg",
+  "https://enyeoxeaonamsydulonn.supabase.co/storage/v1/object/public/photos/WhatsApp%20Image%202026-11-28%20at%202.55.20%20PM.jpeg",
+  "https://enyeoxeaonamsydulonn.supabase.co/storage/v1/object/public/photos/WhatsApp%20Image%202026-11-28%20at%202.55.21%20PM%20(1).jpeg",
+  "https://enyeoxeaonamsydulonn.supabase.co/storage/v1/object/public/photos/WhatsApp%20Image%202026-11-28%20at%202.55.21%20PM.jpeg",
+  "https://enyeoxeaonamsydulonn.supabase.co/storage/v1/object/public/photos/WhatsApp%20Image%202026-11-28%20at%202.55.22%20PM%20(1).jpeg",
+  "https://enyeoxeaonamsydulonn.supabase.co/storage/v1/object/public/photos/WhatsApp%20Image%202026-11-28%20at%202.55.22%20PM%20(2).jpeg",
+  "https://enyeoxeaonamsydulonn.supabase.co/storage/v1/object/public/photos/WhatsApp%20Image%202026-11-28%20at%202.55.22%20PM.jpeg",
+  "https://enyeoxeaonamsydulonn.supabase.co/storage/v1/object/public/photos/WhatsApp%20Image%202026-11-28%20at%202.55.23%20PM%20(1).jpeg",
+  "https://enyeoxeaonamsydulonn.supabase.co/storage/v1/object/public/photos/WhatsApp%20Image%202026-11-28%20at%202.55.23%20PM%20(2).jpeg",
+  "https://enyeoxeaonamsydulonn.supabase.co/storage/v1/object/public/photos/WhatsApp%20Image%202026-11-28%20at%202.55.23%20PM.jpeg",
+  "https://enyeoxeaonamsydulonn.supabase.co/storage/v1/object/public/photos/WhatsApp%20Image%202026-11-28%20at%202.55.24%20PM%20(1).jpeg",
+  "https://enyeoxeaonamsydulonn.supabase.co/storage/v1/object/public/photos/WhatsApp%20Image%202026-11-28%20at%202.55.24%20PM%20(2).jpeg",
+  "https://enyeoxeaonamsydulonn.supabase.co/storage/v1/object/public/photos/WhatsApp%20Image%202026-11-28%20at%202.55.24%20PM.jpeg",
+  "https://enyeoxeaonamsydulonn.supabase.co/storage/v1/object/public/photos/WhatsApp%20Image%202026-11-28%20at%202.55.25%20PM%20(1).jpeg",
+  "https://enyeoxeaonamsydulonn.supabase.co/storage/v1/object/public/photos/WhatsApp%20Image%202026-11-28%20at%202.55.25%20PM.jpeg",
+  "https://enyeoxeaonamsydulonn.supabase.co/storage/v1/object/public/photos/WhatsApp%20Image%202026-11-28%20at%202.55.26%20PM.jpeg",
+  "https://enyeoxeaonamsydulonn.supabase.co/storage/v1/object/public/photos/WhatsApp%20Image%202026-11-28%20at%202.55.27%20PM.jpeg",
+  "https://enyeoxeaonamsydulonn.supabase.co/storage/v1/object/public/photos/WhatsApp%20Image%202026-11-28%20at%202.55.28%20PM%20(1).jpeg",
+  "https://enyeoxeaonamsydulonn.supabase.co/storage/v1/object/public/photos/WhatsApp%20Image%202026-11-28%20at%202.55.28%20PM.jpeg",
+  "https://enyeoxeaonamsydulonn.supabase.co/storage/v1/object/public/photos/WhatsApp%20Image%202026-11-28%20at%202.55.29%20PM%20(1).jpeg",
+  "https://enyeoxeaonamsydulonn.supabase.co/storage/v1/object/public/photos/WhatsApp%20Image%202026-11-28%20at%202.55.29%20PM.jpeg",
+  "https://enyeoxeaonamsydulonn.supabase.co/storage/v1/object/public/photos/WhatsApp%20Image%202026-11-28%20at%202.55.30%20PM.jpeg",
+  "https://enyeoxeaonamsydulonn.supabase.co/storage/v1/object/public/photos/WhatsApp%20Image%202026-11-28%20at%202.55.31%20PM.jpeg",
+  "https://enyeoxeaonamsydulonn.supabase.co/storage/v1/object/public/photos/WhatsApp%20Image%202026-11-28%20at%202.55.32%20PM.jpeg",
+  "https://enyeoxeaonamsydulonn.supabase.co/storage/v1/object/public/photos/WhatsApp%20Image%202026-11-28%20at%202.55.33%20PM%20(1).jpeg",
+  "https://enyeoxeaonamsydulonn.supabase.co/storage/v1/object/public/photos/WhatsApp%20Image%202026-11-28%20at%202.55.33%20PM.jpeg",
+  "https://enyeoxeaonamsydulonn.supabase.co/storage/v1/object/public/photos/WhatsApp%20Image%202026-11-28%20at%202.55.35%20PM.jpeg",
+  "https://enyeoxeaonamsydulonn.supabase.co/storage/v1/object/public/photos/WhatsApp%20Image%202026-11-28%20at%202.55.36%20PM.jpeg",
+  "https://enyeoxeaonamsydulonn.supabase.co/storage/v1/object/public/photos/WhatsApp%20Image%202026-11-28%20at%202.55.37%20PM.jpeg",
+  "https://enyeoxeaonamsydulonn.supabase.co/storage/v1/object/public/photos/WhatsApp%20Image%202026-11-28%20at%202.55.38%20PM.jpeg",
+  "https://enyeoxeaonamsydulonn.supabase.co/storage/v1/object/public/photos/WhatsApp%20Image%202026-11-28%20at%202.55.40%20PM.jpeg",
 ];
 
 function shuffle<T>(array: T[]): T[] {
@@ -47,12 +80,12 @@ const marqueeRows = [
   { id: "marquee-4", label: "UNSCRIPTED", textIndex: 3 },
 ];
 
-const shuffledMarqueePhotos = shuffle(
-  Array.from({ length: marqueeRows.length * 4 }, pickRandomPhoto),
-);
+// Shuffle all photos, then take the first 16 so no photo repeats
+// (31 photos available, only 16 slots needed — repeats only if we ever need more than 31)
+const uniquePhotos = shuffle(magazinePhotos).slice(0, marqueeRows.length * 4);
 
 const marquees = marqueeRows.map((row, rowIndex) => {
-  const photos = shuffledMarqueePhotos.slice(rowIndex * 4, rowIndex * 4 + 4);
+  const photos = uniquePhotos.slice(rowIndex * 4, rowIndex * 4 + 4);
   const items: Array<{ type: "image"; src: string } | { type: "text"; label: string }> = [];
   let photoIndex = 0;
 
@@ -344,13 +377,174 @@ const marquees = marqueeRows.map((row, rowIndex) => {
             text-transform: uppercase;
             font-weight: 800;
             font-size: 0.85rem;
+            border: none;
             border-radius: 0.2rem;
+            cursor: pointer;
+            font-family: font-family(fraktion);
             transition: all 0.3s ease;
 
             &:hover {
               transform: scale(1.05);
               background: color(white);
+              color: color(primary);
             }
+        }
+      }
+
+      #card-2 {
+        cursor: pointer;
+      }
+
+      // Archive Editions Modal
+      .archive-modal {
+        position: fixed;
+        inset: 0;
+        z-index: 2000;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        pointer-events: none;
+        visibility: hidden;
+
+        &.is-active {
+          pointer-events: all;
+          visibility: visible;
+
+          .archive-modal__overlay {
+            opacity: 1;
+          }
+
+          .archive-modal__content {
+            opacity: 1;
+            transform: translateY(0);
+          }
+        }
+
+        &__overlay {
+          position: absolute;
+          inset: 0;
+          background: rgba(0, 0, 0, 0.85);
+          backdrop-filter: blur(8px);
+          opacity: 0;
+          transition: opacity 0.35s ease;
+        }
+
+        &__content {
+          position: relative;
+          width: 92%;
+          max-width: 560px;
+          max-height: 82vh;
+          display: flex;
+          flex-direction: column;
+          padding: 2.5rem 2rem 2rem;
+          background: color(primary);
+          color: color(secondary);
+          border: 1px solid color(secondary);
+          border-radius: 0.8em;
+          box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+          opacity: 0;
+          transform: translateY(24px);
+          transition: opacity 0.35s ease, transform 0.35s ease;
+        }
+
+        &__close {
+          position: absolute;
+          top: 1.25rem;
+          right: 1.25rem;
+          background: none;
+          border: none;
+          color: inherit;
+          cursor: pointer;
+          padding: 0.4rem;
+          transition: transform 0.3s ease;
+
+          &:hover {
+            transform: rotate(90deg) scale(1.1);
+          }
+        }
+
+        &__title {
+          font-family: font-family(bigger);
+          font-size: 2.25rem;
+          font-weight: 900;
+          text-transform: uppercase;
+          letter-spacing: 0.04em;
+          line-height: 1.1;
+          margin-bottom: 0.4rem;
+        }
+
+        &__subtitle {
+          font-family: font-family(fraktion);
+          font-size: 0.9rem;
+          opacity: 0.85;
+          margin-bottom: 1.5rem;
+        }
+
+        &__list {
+          display: flex;
+          flex-direction: column;
+          gap: 0.85rem;
+          overflow-y: auto;
+          padding-right: 0.25rem;
+        }
+
+        &__item {
+          display: flex;
+          align-items: center;
+          gap: 1rem;
+          padding: 0.75rem;
+          border: 1px solid rgba(219, 194, 166, 0.35);
+          border-radius: 0.5rem;
+          text-decoration: none;
+          color: color(secondary);
+          background: rgba(219, 194, 166, 0.06);
+          transition: background 0.25s ease, border-color 0.25s ease, transform 0.25s ease;
+
+          &:hover {
+            background: color(secondary);
+            color: color(primary);
+            border-color: color(secondary);
+            transform: translateX(4px);
+          }
+        }
+
+        &__thumb {
+          width: 48px;
+          height: 68px;
+          object-fit: cover;
+          border-radius: 0.25rem;
+          flex-shrink: 0;
+          border: 1px solid rgba(219, 194, 166, 0.4);
+        }
+
+        &__info {
+          flex: 1;
+          min-width: 0;
+          text-align: left;
+
+          h4 {
+            font-family: font-family(bigger);
+            font-size: 1.35rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            line-height: 1.1;
+            margin-bottom: 0.2rem;
+          }
+
+          p {
+            font-family: font-family(fraktion);
+            font-size: 0.85rem;
+            opacity: 0.85;
+          }
+        }
+
+        &__action {
+          font-family: font-family(fraktion);
+          font-size: 0.8rem;
+          font-weight: 700;
+          text-transform: uppercase;
+          letter-spacing: 0.08em;
+          flex-shrink: 0;
         }
       }
 
@@ -406,27 +600,72 @@ const marquees = marqueeRows.map((row, rowIndex) => {
 
           <section class="cards-section">
             <div class="cards-wrapper js-cards-wrapper">
-              {editions.map((edition, index) => (
-                <div class="card js-card" id={`card-${index + 1}`}>
-                  <div class="card-float-wrapper">
-                    <div class="flip-card-inner">
-                      <div class="flip-card-front js-card-front">
-                        <img src={edition.cover} alt="Edition Cover" />
-                      </div>
-                      <div class="flip-card-back js-card-back">
-                        <h3>{edition.title}</h3>
-                        <p>{edition.subtitle}</p>
-                        <a href={edition.file} target="_blank" class="btn">Read PDF</a>
-                      </div>
+              <div class="card js-card" id="card-1">
+                <div class="card-float-wrapper">
+                  <div class="flip-card-inner">
+                    <div class="flip-card-front js-card-front">
+                      <img src={latestEdition.cover} alt={latestEdition.title} />
+                    </div>
+                    <div class="flip-card-back js-card-back">
+                      <h3>{latestEdition.title}</h3>
+                      <p>{latestEdition.subtitle}</p>
+                      <a href={latestEdition.file} target="_blank" class="btn">Read PDF</a>
                     </div>
                   </div>
                 </div>
-              ))}
+              </div>
+
+              <div class="card js-card js-archive-card" id="card-2">
+                <div class="card-float-wrapper">
+                  <div class="flip-card-inner">
+                    <div class="flip-card-front js-card-front">
+                      <img src={featuredArchive.cover} alt="Previous Editions" />
+                    </div>
+                    <div class="flip-card-back js-card-back">
+                      <h3>Previous Editions</h3>
+                      <p>
+                        {previousEditions.length === 1
+                          ? featuredArchive.subtitle
+                          : `${previousEditions.length} Archived Issues`}
+                      </p>
+                      <button type="button" class="btn js-open-archive">
+                        Select Issue
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
             </div>
           </section>
         </main>
 
         <MainFooter />
+      </div>
+    </div>
+
+    <!-- Archive Editions Selection Modal -->
+    <div class="archive-modal js-archive-modal" aria-hidden="true">
+      <div class="archive-modal__overlay js-archive-close"></div>
+      <div class="archive-modal__content" role="dialog" aria-modal="true" aria-labelledby="archive-modal-title">
+        <button type="button" class="archive-modal__close js-archive-close" aria-label="Close">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M18 6L6 18M6 6L18 18" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+        <h3 id="archive-modal-title" class="archive-modal__title">Previous Editions</h3>
+        <p class="archive-modal__subtitle">Select an issue to read</p>
+        <div class="archive-modal__list">
+          {previousEditions.map((edition) => (
+            <a href={edition.file} target="_blank" class="archive-modal__item">
+              <img src={edition.cover} alt={edition.title} class="archive-modal__thumb" />
+              <div class="archive-modal__info">
+                <h4>{edition.title}</h4>
+                <p>{edition.subtitle}</p>
+              </div>
+              <span class="archive-modal__action">Read →</span>
+            </a>
+          ))}
+        </div>
       </div>
     </div>
 
@@ -548,6 +787,42 @@ const marquees = marqueeRows.map((row, rowIndex) => {
               }
             },
           });
+        });
+
+        // Archive Modal Logic for Card 2
+        const archiveModal = document.querySelector(".js-archive-modal");
+        const archiveCard = document.querySelector(".js-archive-card");
+        const openArchiveBtns = document.querySelectorAll(".js-open-archive");
+        const closeArchiveBtns = document.querySelectorAll(".js-archive-close");
+
+        const openArchiveModal = () => {
+          if (!archiveModal) return;
+          archiveModal.classList.add("is-active");
+          archiveModal.setAttribute("aria-hidden", "false");
+          if ((window as any).lenis) (window as any).lenis.stop();
+        };
+
+        const closeArchiveModal = () => {
+          if (!archiveModal) return;
+          archiveModal.classList.remove("is-active");
+          archiveModal.setAttribute("aria-hidden", "true");
+          if ((window as any).lenis) (window as any).lenis.start();
+        };
+
+        archiveCard?.addEventListener("click", openArchiveModal);
+        openArchiveBtns.forEach((btn) =>
+          btn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            openArchiveModal();
+          })
+        );
+        closeArchiveBtns.forEach((btn) =>
+          btn.addEventListener("click", closeArchiveModal)
+        );
+        document.addEventListener("keydown", (e) => {
+          if (e.key === "Escape" && archiveModal?.classList.contains("is-active")) {
+            closeArchiveModal();
+          }
         });
       });
     </script>
