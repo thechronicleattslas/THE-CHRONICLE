@@ -2,7 +2,7 @@
 /**
  * past-members.astro: The Chronicle Past Members & Alumni Showcase
  * Recreates Discovermarket Sticky Cards interactive stacking deck mechanics.
- * Styled with wide card boxes, editorial member portraits, and Google Sans Flex typography.
+ * Styled with wide card boxes, editorial member portraits, and Inter typography.
  */
 import PastMembersHeader from '../components/PastMembersHeader.astro'
 import MainFooter from '../components/MainFooter.astro'
@@ -18,9 +18,6 @@ export interface PastMember {
   name: string
   role: string
   department: string
-  tenure: string
-  quote: string
-  highlight: string
   index: string
   photo: string
   isAccentCard?: boolean
@@ -29,83 +26,140 @@ export interface PastMember {
 
 const pastMembers: PastMember[] = [
   {
-    id: 'aarav-sharma',
-    name: 'Aarav Sharma',
-    role: 'Editor-in-Chief',
-    department: 'Writing & Editorial',
-    tenure: '2022 – 2024',
-    quote: 'We set out not merely to report campus events, but to give authentic voice to the unscripted thoughts and corridors of our student body.',
-    highlight: 'Inaugural Editor · Established Investigative Journal Vertical',
+    id: 'ashmit-badal',
+    name: 'Ashmit Badal',
+    role: 'Co-Editor-in-Chief',
+    department: 'Editorial',
     index: '01',
-    photo: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=500&q=80',
+    photo: 'https://enyeoxeaonamsydulonn.supabase.co/storage/v1/object/public/photos/past%20members/Screenshot%202026-12-18%20234652.png',
   },
   {
-    id: 'priya-nair',
-    name: 'Priya Nair',
-    role: 'Head of Art & Illustration',
-    department: 'Art & Illustration',
-    tenure: '2022 – 2024',
-    quote: 'Art is the emotional prelude to every piece of text. When illustration and word intertwine, the publication truly breathes.',
-    highlight: 'Cover Illustrator · Issue 01 & Beyond The Years Concept',
+    id: 'parampreet-kaur',
+    name: 'Parampreet Kaur',
+    role: 'Co-Editor-in-Chief',
+    department: 'Editorial',
     index: '02',
-    photo: 'https://images.unsplash.com/photo-1517841905240-472988babdf9?auto=format&fit=crop&w=500&q=80',
+    photo: 'https://enyeoxeaonamsydulonn.supabase.co/storage/v1/object/public/photos/past%20members/Screenshot%202026-12-18%20234704.png',
   },
   {
-    id: 'rohan-mehta',
-    name: 'Rohan Mehta',
-    role: 'Lead Visual Designer',
-    department: 'Graphics & Layout',
-    tenure: '2023 – 2024',
-    quote: 'Great editorial design is invisible until you notice that you could not put the printed page down.',
-    highlight: 'Modular Grid Architect · Complete Magazine Redesign',
+    id: 'karan',
+    name: 'Karan',
+    role: 'Head of Graphics',
+    department: 'Graphics',
     index: '03',
-    photo: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=500&q=80',
+    photo: 'https://enyeoxeaonamsydulonn.supabase.co/storage/v1/object/public/photos/past%20members/Screenshot%202026-12-18%20234712.png',
   },
   {
-    id: 'ananya-deshmukh',
-    name: 'Ananya Deshmukh',
-    role: 'Head of LOFM',
-    department: 'Logistics, Ops & Finance',
-    tenure: '2022 – 2023',
-    quote: 'Every visionary publication needs relentless operational execution to make ink hit paper and reach 3,000 readers on launch day.',
-    highlight: 'Launch Director · Founded Sustainable Sponsorship Pipeline',
-    index: '04',
-    photo: 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=500&q=80',
-  },
-  {
-    id: 'kabir-sen',
-    name: 'Kabir Sen',
-    role: 'Senior Photojournalist',
+    id: 'ali',
+    name: 'Ali',
+    role: 'Head of Photography',
     department: 'Photography',
-    tenure: '2023 – 2024',
-    quote: 'Photographs in The Chronicle are time capsules. Ten years from now, these are the faces and memories we will look back upon.',
-    highlight: 'Archivist · 2nd Floor TSLAS Retrospective Gallery',
+    index: '04',
+    photo: 'https://enyeoxeaonamsydulonn.supabase.co/storage/v1/object/public/photos/past%20members/Screenshot%202026-12-18%20234726.png',
+  },
+  {
+    id: 'alisha',
+    name: 'Alisha',
+    role: 'Head of Marketing',
+    department: 'Marketing',
     index: '05',
-    photo: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=500&q=80',
+    photo: 'https://enyeoxeaonamsydulonn.supabase.co/storage/v1/object/public/photos/past%20members/Screenshot%202026-12-18%20234733.png',
   },
   {
-    id: 'devansh-verma',
-    name: 'Devansh Verma',
-    role: 'Lead Media & Tech Lead',
-    department: 'Tech & Media',
-    tenure: '2023 – 2024',
-    quote: 'Bringing a traditional student publication into an immersive interactive digital space was the most rewarding challenge.',
-    highlight: 'Web Platform Architect · Interactive PDF Reader System',
+    id: 'jasmine-writing',
+    name: 'Jasmine',
+    role: 'Member of Writing',
+    department: 'Writing',
     index: '06',
-    photo: 'https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?auto=format&fit=crop&w=500&q=80',
+    photo: 'https://enyeoxeaonamsydulonn.supabase.co/storage/v1/object/public/photos/past%20members/Screenshot%202026-12-18%20234741.png',
   },
   {
-    id: 'alumni-circle',
-    name: 'The Alumni Circle',
-    role: 'Chronicle Past Members Network',
-    department: 'The Legacy Continues',
-    tenure: 'Founding Cohort – Present',
-    quote: 'Are you a former contributor, editor, or designer? Reconnect with The Chronicle, share your post-grad journey, or mentor our next batch.',
-    highlight: 'Once a Chronicler, Always a Chronicler',
+    id: 'jasmine-gfx',
+    name: 'Jasmine',
+    role: 'Member of GFX & Illustrations',
+    department: 'GFX & Illustrations',
     index: '07',
-    isAccentCard: true,
-    link: '#contact',
-    photo: 'https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=500&q=80',
+    photo: 'https://enyeoxeaonamsydulonn.supabase.co/storage/v1/object/public/photos/past%20members/Screenshot%202026-12-18%20234751.png',
+  },
+  {
+    id: 'sohrab',
+    name: 'Sohrab',
+    role: 'Member of GFX & Illustrations',
+    department: 'GFX & Illustrations',
+    index: '08',
+    photo: 'https://enyeoxeaonamsydulonn.supabase.co/storage/v1/object/public/photos/past%20members/Screenshot%202026-12-18%20234801.png',
+  },
+  {
+    id: 'nupur',
+    name: 'Nupur',
+    role: 'Head of GFX & Illustrations',
+    department: 'GFX & Illustrations',
+    index: '09',
+    photo: 'https://enyeoxeaonamsydulonn.supabase.co/storage/v1/object/public/photos/past%20members/Screenshot%202026-12-18%20234809.png',
+  },
+  {
+    id: 'amitesh',
+    name: 'Amitesh',
+    role: 'Member of Logistics',
+    department: 'Logistics',
+    index: '10',
+    photo: 'https://enyeoxeaonamsydulonn.supabase.co/storage/v1/object/public/photos/past%20members/Screenshot%202026-12-18%20234822.png',
+  },
+  {
+    id: 'jashan',
+    name: 'Jashan',
+    role: 'Member of Marketing',
+    department: 'Marketing',
+    index: '11',
+    photo: 'https://enyeoxeaonamsydulonn.supabase.co/storage/v1/object/public/photos/past%20members/Screenshot%202026-12-18%20234828.png',
+  },
+  {
+    id: 'amreen',
+    name: 'Amreen',
+    role: 'Member of Logistics',
+    department: 'Logistics',
+    index: '12',
+    photo: 'https://enyeoxeaonamsydulonn.supabase.co/storage/v1/object/public/photos/past%20members/Screenshot%202026-12-18%20234843.png',
+  },
+  {
+    id: 'meherban',
+    name: 'Meherban',
+    role: 'Member of Marketing',
+    department: 'Marketing',
+    index: '13',
+    photo: 'https://enyeoxeaonamsydulonn.supabase.co/storage/v1/object/public/photos/past%20members/Screenshot%202026-12-18%20234851.png',
+  },
+  {
+    id: 'devneet',
+    name: 'Devneet',
+    role: 'Member of GFX & Illustrations',
+    department: 'GFX & Illustrations',
+    index: '14',
+    photo: 'https://enyeoxeaonamsydulonn.supabase.co/storage/v1/object/public/photos/past%20members/Screenshot%202026-12-18%20234906.png',
+  },
+  {
+    id: 'guntas',
+    name: 'Guntas',
+    role: 'Member of Marketing',
+    department: 'Marketing',
+    index: '15',
+    photo: 'https://enyeoxeaonamsydulonn.supabase.co/storage/v1/object/public/photos/past%20members/Screenshot%202026-12-18%20234913.png',
+  },
+  {
+    id: 'tushar',
+    name: 'Tushar',
+    role: 'Member of Marketing',
+    department: 'Marketing',
+    index: '16',
+    photo: 'https://enyeoxeaonamsydulonn.supabase.co/storage/v1/object/public/photos/past%20members/Screenshot%202026-12-19%20001321.png',
+  },
+  {
+    id: 'sarb',
+    name: 'Sarb',
+    role: 'Member of Logistics',
+    department: 'Logistics',
+    index: '17',
+    photo: 'https://enyeoxeaonamsydulonn.supabase.co/storage/v1/object/public/photos/past%20members/Screenshot%202026-12-19%20001429.png',
   },
 ]
 ---
@@ -126,11 +180,11 @@ const pastMembers: PastMember[] = [
     <link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png" />
     <meta name="theme-color" content="#dbc2a6" />
 
-    <!-- Google Sans Flex Font (Exact font from reference) -->
+    <!-- Inter Font (Exact font from reference) -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:opsz,wght@6..144,1..1000&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap"
       rel="stylesheet"
     />
   </head>
@@ -173,10 +227,9 @@ const pastMembers: PastMember[] = [
                         <!-- Top Metadata Row -->
                         <div class="card-meta">
                           <span class="card-department">{member.department}</span>
-                          <span class="card-tenure">{member.tenure}</span>
                         </div>
 
-                        <!-- Main Content (Member Photo + Name, Role, Quote) -->
+                        <!-- Main Content (Member Photo + Name, Role) -->
                         <div class="card-main">
                           <div class="card-avatar-wrapper">
                             <img
@@ -191,39 +244,13 @@ const pastMembers: PastMember[] = [
                           <div class="card-body">
                             <h2 class="card-name">{member.name}</h2>
                             <p class="card-role">{member.role}</p>
-                            <blockquote class="card-quote">
-                              "{member.quote}"
-                            </blockquote>
                           </div>
                         </div>
 
-                        <!-- Bottom Row: Highlight snippet & Index / Forward Arrow -->
+                        <!-- Bottom Row: Index -->
                         <div class="card-footer">
-                          <span class="card-highlight">{member.highlight}</span>
-
-                          {member.isAccentCard ? (
-                            <a
-                              href={member.link || '#contact'}
-                              class="spotlight-arrow js-contact-trigger"
-                              aria-label="Connect with alumni"
-                            >
-                              <svg
-                                width="22"
-                                height="22"
-                                viewBox="0 0 24 24"
-                                fill="none"
-                                stroke="currentColor"
-                                stroke-width="2.5"
-                                stroke-linecap="round"
-                                stroke-linejoin="round"
-                              >
-                                <line x1="5" y1="12" x2="19" y2="12" />
-                                <polyline points="12 5 19 12 12 19" />
-                              </svg>
-                            </a>
-                          ) : (
-                            <span class="spotlight-index">{member.index}</span>
-                          )}
+                          <span class="card-highlight"></span>
+                          <span class="spotlight-index">{member.index}</span>
                         </div>
                       </div>
                     </div>
@@ -239,10 +266,6 @@ const pastMembers: PastMember[] = [
                 <p class="spotlight-subheadline">
                   Every edition, every debate, and every visual identity was crafted by members who poured their heart into the printed word.
                 </p>
-                <div class="spotlight-alumni-stat">
-                  <span class="stat-number">30+</span>
-                  <span class="stat-label">Past Contributors</span>
-                </div>
               </div>
             </div>
           </section>
@@ -376,7 +399,7 @@ const pastMembers: PastMember[] = [
 </html>
 
 <style lang="scss">
-  @import url("https://fonts.googleapis.com/css2?family=Google+Sans+Flex:opsz,wght@6..144,1..1000&display=swap");
+  @import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap");
 
   body.page-past-members {
     margin: 0;
@@ -385,7 +408,7 @@ const pastMembers: PastMember[] = [
     min-height: 100vh;
     background-color: color(secondary);
     color: color(primary);
-    font-family: "Google Sans Flex", -apple-system, BlinkMacSystemFont, sans-serif;
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
     overflow-x: hidden;
   }
 
@@ -438,7 +461,7 @@ const pastMembers: PastMember[] = [
     display: inline-block;
     padding: 0.45rem 1.25rem;
     border-radius: 9999px;
-    font-family: "Google Sans Flex", sans-serif;
+    font-family: "Inter", sans-serif;
     font-size: 0.8125rem;
     font-weight: 600;
     letter-spacing: 0.08em;
@@ -450,7 +473,7 @@ const pastMembers: PastMember[] = [
 
   .intro-heading,
   .outro-heading {
-    font-family: "Google Sans Flex", sans-serif;
+    font-family: "Inter", sans-serif;
     font-size: clamp(2.5rem, 4.8vw, 5.25rem);
     font-weight: 700;
     letter-spacing: -0.03em;
@@ -461,7 +484,7 @@ const pastMembers: PastMember[] = [
 
   .intro-subtext,
   .outro-subtext {
-    font-family: "Google Sans Flex", sans-serif;
+    font-family: "Inter", sans-serif;
     font-size: clamp(1.1rem, 1.5vw, 1.25rem);
     font-weight: 500;
     letter-spacing: -0.005em;
@@ -479,7 +502,7 @@ const pastMembers: PastMember[] = [
     align-items: center;
     gap: 0.5rem;
     color: color(primary);
-    font-family: "Google Sans Flex", sans-serif;
+    font-family: "Inter", sans-serif;
     font-size: 0.85rem;
     font-weight: 600;
     letter-spacing: 0.08em;
@@ -535,7 +558,7 @@ const pastMembers: PastMember[] = [
   }
 
   .spotlight-headline {
-    font-family: "Google Sans Flex", sans-serif;
+    font-family: "Inter", sans-serif;
     font-size: clamp(2.4rem, 4vw, 4.25rem);
     font-weight: 700;
     letter-spacing: -0.03em;
@@ -545,7 +568,7 @@ const pastMembers: PastMember[] = [
   }
 
   .spotlight-subheadline {
-    font-family: "Google Sans Flex", sans-serif;
+    font-family: "Inter", sans-serif;
     font-size: clamp(1.05rem, 1.35vw, 1.25rem);
     font-weight: 500;
     line-height: 1.5;
@@ -566,7 +589,7 @@ const pastMembers: PastMember[] = [
     max-width: 300px;
 
     .stat-number {
-      font-family: "Google Sans Flex", sans-serif;
+      font-family: "Inter", sans-serif;
       font-size: clamp(2.5rem, 4vw, 3.5rem);
       font-weight: 700;
       color: color(primary);
@@ -574,7 +597,7 @@ const pastMembers: PastMember[] = [
     }
 
     .stat-label {
-      font-family: "Google Sans Flex", sans-serif;
+      font-family: "Inter", sans-serif;
       font-size: 0.78rem;
       font-weight: 600;
       letter-spacing: 0.08em;
@@ -631,7 +654,7 @@ const pastMembers: PastMember[] = [
     color: color(primary);
     border: 1px solid color(primary);
     border-radius: 9999px;
-    font-family: "Google Sans Flex", sans-serif;
+    font-family: "Inter", sans-serif;
     font-size: 0.78rem;
     font-weight: 600;
     letter-spacing: 0.08em;
@@ -639,7 +662,7 @@ const pastMembers: PastMember[] = [
   }
 
   .card-tenure {
-    font-family: "Google Sans Flex", sans-serif;
+    font-family: "Inter", sans-serif;
     font-size: 0.88rem;
     font-weight: 500;
     color: color(primary);
@@ -690,7 +713,7 @@ const pastMembers: PastMember[] = [
   }
 
   .card-name {
-    font-family: "Google Sans Flex", sans-serif;
+    font-family: "Inter", sans-serif;
     font-size: clamp(1.75rem, 2.4vw, 2.4rem);
     font-weight: 700;
     color: color(primary);
@@ -700,7 +723,7 @@ const pastMembers: PastMember[] = [
   }
 
   .card-role {
-    font-family: "Google Sans Flex", sans-serif;
+    font-family: "Inter", sans-serif;
     font-size: clamp(0.9rem, 1.1vw, 1.05rem);
     color: color(shadow);
     letter-spacing: 0.02em;
@@ -710,7 +733,7 @@ const pastMembers: PastMember[] = [
   }
 
   .card-quote {
-    font-family: "Google Sans Flex", sans-serif;
+    font-family: "Inter", sans-serif;
     font-size: clamp(1.05rem, 1.3vw, 1.25rem);
     font-weight: 500;
     line-height: 1.55;
@@ -731,7 +754,7 @@ const pastMembers: PastMember[] = [
   }
 
   .card-highlight {
-    font-family: "Google Sans Flex", sans-serif;
+    font-family: "Inter", sans-serif;
     font-size: 0.85rem;
     font-weight: 500;
     color: color(primary);
@@ -743,7 +766,7 @@ const pastMembers: PastMember[] = [
 
   .spotlight-index {
     align-self: flex-end;
-    font-family: "Google Sans Flex", sans-serif;
+    font-family: "Inter", sans-serif;
     font-size: clamp(2.5rem, 4vw, 4.5rem);
     font-weight: 700;
     color: color(primary);
@@ -751,8 +774,7 @@ const pastMembers: PastMember[] = [
     letter-spacing: -0.03em;
   }
 
-  /* Last Card (Signature Discovermarket Accent State) */
-  .spotlight-card:last-child,
+  /* Accent Card State */
   .spotlight-card--accent {
     background-color: color(primary);
     border-color: color(primary);
@@ -836,7 +858,7 @@ const pastMembers: PastMember[] = [
     gap: 0.65rem;
     padding: 0.95rem 2rem;
     border-radius: 9999px;
-    font-family: "Google Sans Flex", sans-serif;
+    font-family: "Inter", sans-serif;
     font-size: 0.9rem;
     font-weight: 700;
     letter-spacing: 0.05em;

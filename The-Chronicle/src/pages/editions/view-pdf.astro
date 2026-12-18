@@ -921,7 +921,8 @@ import '../../styles/global.scss'
 
       // URL Configuration & Parameters
       const urlParams = new URLSearchParams(window.location.search);
-      let pdfUrl = urlParams.get('pdf') || 'https://sainifreelance1207-maker.github.io/magazine/The%20Chronicle%20%231.pdf';
+      const defaultPdfUrl = 'https://enyeoxeaonamsydulonn.supabase.co/storage/v1/object/public/editions/The%20Chronicle%201.pdf';
+      let pdfUrl = urlParams.get('pdf') || defaultPdfUrl;
       const docName = urlParams.get('title') || 'The Chronicle';
 
       // Set fallback download and open links
@@ -931,8 +932,9 @@ import '../../styles/global.scss'
       // Security check and domain validation
       try {
         const parsedUrl = new URL(pdfUrl, window.location.origin);
-        // Allow all github domains, same origin, vercel, localhost, or relative links
+        // Allow supabase storage, github domains, same origin, vercel, localhost, or relative links
         const isAllowed = 
+          parsedUrl.hostname.endsWith('.supabase.co') ||
           parsedUrl.hostname.endsWith('github.io') ||
           parsedUrl.hostname.endsWith('github.com') ||
           parsedUrl.hostname.endsWith('githubusercontent.com') ||
@@ -944,10 +946,10 @@ import '../../styles/global.scss'
           
         if (!isAllowed) {
           console.warn('Blocked external host for security:', parsedUrl.hostname);
-          pdfUrl = 'https://sainifreelance1207-maker.github.io/magazine/The%20Chronicle%20%231.pdf';
+          pdfUrl = defaultPdfUrl;
         }
       } catch {
-        pdfUrl = 'https://sainifreelance1207-maker.github.io/magazine/The%20Chronicle%20%231.pdf';
+        pdfUrl = defaultPdfUrl;
       }
 
       if (errorDownloadLink) errorDownloadLink.href = pdfUrl;

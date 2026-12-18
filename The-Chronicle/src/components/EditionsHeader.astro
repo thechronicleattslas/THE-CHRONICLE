@@ -16,7 +16,10 @@
           width="40"
           height="40"
         />
-        <span class="logo-text">The Chronicle</span>
+        <span class="logo-wordmark" aria-label="The Chronicle">
+          <span class="logo-wordmark__the">The</span>
+          <span class="logo-wordmark__name">Chronicle</span>
+        </span>
       </a>
     </div>
 
@@ -300,6 +303,7 @@
         align-items: center;
         justify-content: center;
         gap: 0.75rem;
+        text-decoration: none;
         transition: transform 0.6s ease(out-expo);
 
         &:hover {
@@ -319,15 +323,33 @@
         }
       }
 
-      /* Cursive/italic brand title next to the logo image */
-      .logo-text {
-        font: italic 400 15px / 1 font-family(editorial);
-        letter-spacing: 0.05em;
+      /* Footer-matching stacked wordmark next to the logo image */
+      .logo-wordmark {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        line-height: 1;
+        text-align: center;
         color: color(primary);
-        white-space: nowrap;
 
         @include mq(phone) {
           display: none; // Hides branding text on mobile screen sizes
+        }
+
+        &__the {
+          font: 400 0.55rem / 1 font-family(fraktion);
+          letter-spacing: 0.35em;
+          text-transform: uppercase;
+        }
+
+        &__name {
+          margin-top: 0.1rem;
+          font-family: 'Great Vibes', cursive;
+          font-size: 1.75rem;
+          font-weight: 400;
+          letter-spacing: 0.02em;
+          white-space: nowrap;
         }
       }
     }
@@ -358,7 +380,7 @@
         height: 100%;
         text-decoration: none;
         color: color(primary);
-        font: 400 14px / 1 font-family(fraktion);
+        font: 600 14px / 1 "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
         text-transform: uppercase;
         letter-spacing: 0.1em;
         

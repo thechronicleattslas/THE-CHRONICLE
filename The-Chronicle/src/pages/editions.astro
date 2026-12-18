@@ -10,6 +10,12 @@ import '../styles/global.scss'
 // - Card 2 automatically shows the previous edition's cover and opens a selectable list of all previous editions.
 const editions = [
   {
+    title: "Dissent and Democracy",
+    subtitle: "Issue 03: Dissent and Democracy",
+    file: "/editions/view-pdf?pdf=https%3A%2F%2Fenyeoxeaonamsydulonn.supabase.co%2Fstorage%2Fv1%2Fobject%2Fpublic%2Feditions%2FThe%2520Chronicle%2520Issue%2520III%2520Dissent%2520and%2520Democracy-compressed.pdf&title=Dissent%20and%20Democracy",
+    cover: "https://enyeoxeaonamsydulonn.supabase.co/storage/v1/object/public/editions/Screenshot%202026-12-19%20004233.png",
+  },
+  {
     title: "Beyond The Years",
     subtitle: "Issue 02: Beyond The Years",
     file: "/editions/view-pdf?pdf=https%3A%2F%2Fenyeoxeaonamsydulonn.supabase.co%2Fstorage%2Fv1%2Fobject%2Fpublic%2Feditions%2FThe%2520Chronicle%2520-2.pdf&title=Beyond%20The%20Years",
@@ -115,6 +121,9 @@ const marquees = marqueeRows.map((row, rowIndex) => {
 
     <meta name="robots" content="index, follow" />
     <link rel="canonical" href="https://the-chronicle.vercel.app/" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
 
     <link
       rel="icon"
@@ -179,20 +188,7 @@ const marquees = marqueeRows.map((row, rowIndex) => {
       type="font/woff2"
       crossorigin="anonymous"
     />
-    <link
-      rel="preload"
-      href="/fonts/Bigger-Display.woff2"
-      as="font"
-      type="font/woff2"
-      crossorigin="anonymous"
-    />
-
     <style lang="scss">
-      @font-face {
-        font-family: "Bigger Display";
-        src: url("/fonts/Bigger-Display.woff2") format("woff2");
-      }
-
       * {
         margin: 0;
         padding: 0;
@@ -202,7 +198,7 @@ const marquees = marqueeRows.map((row, rowIndex) => {
       body {
         width: 100%;
         min-height: 100vh;
-        font-family: "Bigger Display", sans-serif;
+        font-family: "Inter", sans-serif;
         background-color: color(secondary);
         color: color(primary);
         overflow-x: hidden;
@@ -258,7 +254,7 @@ const marquees = marqueeRows.map((row, rowIndex) => {
           font-size: clamp(30px, 8vw, 100px);
           line-height: 1;
           white-space: nowrap;
-          font-family: font-family(fraktion);
+          font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
           font-weight: 400;
         }
       }
@@ -355,7 +351,7 @@ const marquees = marqueeRows.map((row, rowIndex) => {
         h3 {
           font-size: 2rem;
           margin-bottom: 0.5rem;
-          font-family: font-family(bigger);
+          font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
           font-weight: 900;
           line-height: 1.1;
           text-transform: uppercase;
@@ -364,7 +360,7 @@ const marquees = marqueeRows.map((row, rowIndex) => {
         p {
           font-size: 1.1rem;
           margin-bottom: 2rem;
-          font-family: font-family(fraktion);
+          font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
           font-weight: 600;
           opacity: 0.9;
         }
@@ -380,7 +376,7 @@ const marquees = marqueeRows.map((row, rowIndex) => {
             border: none;
             border-radius: 0.2rem;
             cursor: pointer;
-            font-family: font-family(fraktion);
+            font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
             transition: all 0.3s ease;
 
             &:hover {
@@ -464,7 +460,7 @@ const marquees = marqueeRows.map((row, rowIndex) => {
         }
 
         &__title {
-          font-family: font-family(bigger);
+          font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
           font-size: 2.25rem;
           font-weight: 900;
           text-transform: uppercase;
@@ -474,7 +470,7 @@ const marquees = marqueeRows.map((row, rowIndex) => {
         }
 
         &__subtitle {
-          font-family: font-family(fraktion);
+          font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
           font-size: 0.9rem;
           opacity: 0.85;
           margin-bottom: 1.5rem;
@@ -523,7 +519,7 @@ const marquees = marqueeRows.map((row, rowIndex) => {
           text-align: left;
 
           h4 {
-            font-family: font-family(bigger);
+            font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
             font-size: 1.35rem;
             font-weight: 800;
             text-transform: uppercase;
@@ -532,14 +528,14 @@ const marquees = marqueeRows.map((row, rowIndex) => {
           }
 
           p {
-            font-family: font-family(fraktion);
+            font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
             font-size: 0.85rem;
             opacity: 0.85;
           }
         }
 
         &__action {
-          font-family: font-family(fraktion);
+          font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
           font-size: 0.8rem;
           font-weight: 700;
           text-transform: uppercase;
