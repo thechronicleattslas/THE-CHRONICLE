@@ -245,6 +245,11 @@ const MEDIUM_PROFILE_URL = `https://medium.com/@${MEDIUM_USERNAME}`
       }
     }
 
+    &__refresh.is-spinning {
+      animation: updates-spin 0.8s linear infinite;
+      pointer-events: none;
+    }
+
     &__close:hover svg {
       transform: rotate(90deg);
     }
@@ -315,6 +320,11 @@ const MEDIUM_PROFILE_URL = `https://medium.com/@${MEDIUM_USERNAME}`
         text-decoration: underline;
       }
     }
+  }
+
+  @keyframes updates-spin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
   }
 
   .updates-card {
@@ -633,10 +643,20 @@ const MEDIUM_PROFILE_URL = `https://medium.com/@${MEDIUM_USERNAME}`
     content: string
   }
 
-  const FEED_URL =
-    'https://api.rss2json.com/v1/api.json?rss_url=' +
-    encodeURIComponent('https://medium.com/feed/@thechronicleattslas')
+  const MEDIUM_RSS_BASE = 'https://medium.com/feed/@thechronicleattslas'
   const MEDIUM_PROFILE = 'https://medium.com/@thechronicleattslas'
+
+  function buildFeedUrl(bustCache = false): string {
+    // Pass a short cache-busting query param so rss2json fetches fresh Medium posts
+    // instead of serving an hour-old cached copy.
+    const rssTarget = bustCache
+      ? `${MEDIUM_RSS_BASE}?_=${Date.now()}`
+      : `${MEDIUM_RSS_BASE}?_=${Math.floor(Date.now() / 300000)}`
+    return (
+      'https://api.rss2json.com/v1/api.json?rss_url=' +
+      encodeURIComponent(rssTarget)
+    )
+  }
 
   const ALLOWED_TAGS = new Set([
     'P', 'BR', 'H1', 'H2', 'H3', 'H4', 'H5', 'H6',
@@ -882,30 +902,40 @@ const MEDIUM_PROFILE_URL = `https://medium.com/@${MEDIUM_USERNAME}`
       this.loading = true
       this.showList()
       if (this.status) this.status.hidden = true
+      this.refreshBtn?.classList.add('is-spinning')
 
       const controller = new AbortController()
       const timeoutId = setTimeout(() => controller.abort(), 15000)
 
       try {
-        const res = await fetch(FEED_URL, { signal: controller.signal })
+        const res = await fetch(buildFeedUrl(force), {
+          signal: controller.signal,
+          cache: 'no-store',
+        })
         if (!res.ok) throw new Error('Feed request failed')
         const data = await res.json()
         if (data.status !== 'ok' || !Array.isArray(data.items)) {
           throw new Error('Invalid feed payload')
         }
 
-        this.articles = data.items.map((item: any) => ({
-          title: String(item.title || 'Untitled'),
-          pubDate: String(item.pubDate || ''),
-          link: sanitizeHttpUrl(item.link, false) || MEDIUM_PROFILE,
-          author: String(item.author || 'The Chronicle'),
-          thumbnail:
-            sanitizeHttpUrl(item.thumbnail, true) ||
-            extractFirstImage(String(item.content || item.description || '')) ||
-            '',
-          description: String(item.description || ''),
-          content: String(item.content || item.description || ''),
-        }))
+        this.articles = data.items
+          .map((item: any) => ({
+            title: String(item.title || 'Untitled'),
+            pubDate: String(item.pubDate || ''),
+            link: sanitizeHttpUrl(item.link, false) || MEDIUM_PROFILE,
+            author: String(item.author || 'The Chronicle'),
+            thumbnail:
+              sanitizeHttpUrl(item.thumbnail, true) ||
+              extractFirstImage(String(item.content || item.description || '')) ||
+              '',
+            description: String(item.description || ''),
+            content: String(item.content || item.description || ''),
+          }))
+          .sort((a: MediumArticle, b: MediumArticle) => {
+            const ta = new Date(a.pubDate).getTime() || 0
+            const tb = new Date(b.pubDate).getTime() || 0
+            return tb - ta
+          })
 
         this.loaded = true
         this.renderList()
@@ -917,6 +947,7 @@ const MEDIUM_PROFILE_URL = `https://medium.com/@${MEDIUM_USERNAME}`
       } finally {
         clearTimeout(timeoutId)
         this.loading = false
+        this.refreshBtn?.classList.remove('is-spinning')
       }
     }
 
