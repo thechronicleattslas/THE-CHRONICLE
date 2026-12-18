@@ -605,7 +605,7 @@ const marquees = marqueeRows.map((row, rowIndex) => {
                     <div class="flip-card-back js-card-back">
                       <h3>{latestEdition.title}</h3>
                       <p>{latestEdition.subtitle}</p>
-                      <a href={latestEdition.file} target="_blank" class="btn">Read PDF</a>
+                      <a href={latestEdition.file} target="_blank" rel="noopener noreferrer" class="btn">Read PDF</a>
                     </div>
                   </div>
                 </div>
@@ -652,7 +652,7 @@ const marquees = marqueeRows.map((row, rowIndex) => {
         <p class="archive-modal__subtitle">Select an issue to read</p>
         <div class="archive-modal__list">
           {previousEditions.map((edition) => (
-            <a href={edition.file} target="_blank" class="archive-modal__item">
+            <a href={edition.file} target="_blank" rel="noopener noreferrer" class="archive-modal__item">
               <img src={edition.cover} alt={edition.title} class="archive-modal__thumb" />
               <div class="archive-modal__info">
                 <h4>{edition.title}</h4>

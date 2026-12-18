@@ -12,7 +12,7 @@ export default defineConfig({
     scopedStyleStrategy: 'class',
 
     server: {
-        host: true,
+        host: false,
     },
 
     vite: {

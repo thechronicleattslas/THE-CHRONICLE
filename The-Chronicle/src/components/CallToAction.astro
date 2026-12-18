@@ -29,7 +29,7 @@ const lines = [
                 {line.map((char, j) => (
                   <span class="s__cta__char">
                     {['', '', '', ''].map((_, k) => (
-                      <span class="s__cta__char__slice" set:html={char} />
+                      <span class="s__cta__char__slice">{char}</span>
                     ))}
                   </span>
                 ))}

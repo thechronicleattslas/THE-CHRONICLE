@@ -15,6 +15,13 @@ Thumbs.db
 .vscode/
 *.swp
 
+# Environment & secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
 # Logs
 *.log
 build_output.txt

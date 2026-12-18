@@ -27,8 +27,18 @@ import '../../styles/global.scss'
     />
 
     <!-- Load PDF.js & StPageFlip from CDN -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" is:inline></script>
-    <script src="https://cdn.jsdelivr.net/npm/page-flip@2.0.7/dist/js/page-flip.browser.min.js" is:inline></script>
+    <script
+      src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"
+      crossorigin="anonymous"
+      referrerpolicy="no-referrer"
+      is:inline
+    ></script>
+    <script
+      src="https://cdn.jsdelivr.net/npm/page-flip@2.0.7/dist/js/page-flip.browser.min.js"
+      crossorigin="anonymous"
+      referrerpolicy="no-referrer"
+      is:inline
+    ></script>
 
     <style lang="scss" is:global>
       * {
@@ -923,29 +933,22 @@ import '../../styles/global.scss'
       const urlParams = new URLSearchParams(window.location.search);
       const defaultPdfUrl = 'https://enyeoxeaonamsydulonn.supabase.co/storage/v1/object/public/editions/The%20Chronicle%201.pdf';
       let pdfUrl = urlParams.get('pdf') || defaultPdfUrl;
-      const docName = urlParams.get('title') || 'The Chronicle';
+      const rawTitle = urlParams.get('title') || 'The Chronicle';
+      const docName = rawTitle
+        .replace(/[\u0000-\u001F\u007F\u202A-\u202E\u2066-\u2069]/g, '')
+        .trim()
+        .slice(0, 100) || 'The Chronicle';
 
-      // Set fallback download and open links
-      if (errorDownloadLink) errorDownloadLink.href = pdfUrl;
-      if (errorOpenLink) errorOpenLink.href = pdfUrl;
-
-      // Security check and domain validation
+      // Security check: enforce HTTPS (or same-origin) and pin to trusted hosts before touching the DOM
       try {
         const parsedUrl = new URL(pdfUrl, window.location.origin);
-        // Allow supabase storage, github domains, same origin, vercel, localhost, or relative links
-        const isAllowed = 
-          parsedUrl.hostname.endsWith('.supabase.co') ||
-          parsedUrl.hostname.endsWith('github.io') ||
-          parsedUrl.hostname.endsWith('github.com') ||
-          parsedUrl.hostname.endsWith('githubusercontent.com') ||
-          parsedUrl.hostname.endsWith('vercel.app') ||
-          parsedUrl.hostname === window.location.hostname ||
-          parsedUrl.hostname === 'localhost' ||
-          parsedUrl.hostname === '127.0.0.1' ||
-          !pdfUrl.startsWith('http');
-          
-        if (!isAllowed) {
-          console.warn('Blocked external host for security:', parsedUrl.hostname);
+        const isSameOrigin = parsedUrl.origin === window.location.origin;
+        const isTrustedSupabase =
+          parsedUrl.protocol === 'https:' &&
+          parsedUrl.hostname === 'enyeoxeaonamsydulonn.supabase.co';
+
+        if (!isSameOrigin && !isTrustedSupabase) {
+          console.warn('Blocked untrusted PDF host:', parsedUrl.hostname);
           pdfUrl = defaultPdfUrl;
         }
       } catch {
@@ -967,34 +970,28 @@ import '../../styles/global.scss'
 
           let pdfData: Uint8Array | null = null;
 
-          // Helper to attempt fetch buffer
+          // Helper to attempt fetch buffer with timeout and content-type check
           async function fetchBuffer(url: string): Promise<Uint8Array | null> {
+            const controller = new AbortController();
+            const timeoutId = setTimeout(() => controller.abort(), 30000);
             try {
-              const response = await fetch(url);
+              const response = await fetch(url, { signal: controller.signal });
               if (!response.ok) return null;
+              const contentType = response.headers.get('content-type') || '';
+              if (contentType && !contentType.includes('pdf') && !contentType.includes('octet-stream')) {
+                return null;
+              }
               const buffer = await response.arrayBuffer();
               return new Uint8Array(buffer);
             } catch {
               return null;
+            } finally {
+              clearTimeout(timeoutId);
             }
           }
 
-          // 1. Try direct fetch
+          // Direct fetch from trusted origin (no third-party CORS proxies)
           pdfData = await fetchBuffer(pdfUrl);
-
-          // 2. If direct fetch fails (e.g. CORS restriction), try CORS proxies
-          if (!pdfData && (pdfUrl.startsWith('http://') || pdfUrl.startsWith('https://'))) {
-            loaderStatus.textContent = 'Retrying via secure gateway...';
-            loaderProgress.style.width = '35%';
-            
-            const proxy1 = `https://corsproxy.io/?${encodeURIComponent(pdfUrl)}`;
-            pdfData = await fetchBuffer(proxy1);
-
-            if (!pdfData) {
-              const proxy2 = `https://api.allorigins.win/raw?url=${encodeURIComponent(pdfUrl)}`;
-              pdfData = await fetchBuffer(proxy2);
-            }
-          }
 
           loaderStatus.textContent = 'Preparing publication...';
           loaderProgress.style.width = '80%';

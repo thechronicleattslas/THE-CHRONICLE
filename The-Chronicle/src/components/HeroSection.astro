@@ -265,9 +265,9 @@ import SectionSeparator from './SectionSeparator.astro'
         inner.classList.add('char__inner')
 
         inner.dataset.letter = letter.toUpperCase()
-        inner.innerHTML = letter
+        inner.textContent = letter
 
-        char.innerHTML = inner.outerHTML
+        char.replaceChildren(inner)
       })
     }
 
