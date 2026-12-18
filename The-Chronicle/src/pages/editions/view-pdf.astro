@@ -1072,8 +1072,8 @@ import '../../styles/global.scss'
           book.appendChild(pageEl);
         }
 
-        const singlePageW = Math.max(200, Math.round(baseSpreadW / 2));
-        const singlePageH = Math.max(280, Math.round(baseSpreadH));
+        const singlePageW = Math.max(120, Math.round(baseSpreadW / 2));
+        const singlePageH = Math.max(160, Math.round(baseSpreadH));
 
         // @ts-ignore
         const PageFlip = window.St?.PageFlip;
@@ -1082,9 +1082,9 @@ import '../../styles/global.scss'
             width: singlePageW,
             height: singlePageH,
             size: 'fixed',
-            minWidth: 200,
+            minWidth: 120,
             maxWidth: 1600,
-            minHeight: 280,
+            minHeight: 160,
             maxHeight: 2000,
             showCover: true,
             maxShadowOpacity: 0.55,
@@ -1092,7 +1092,7 @@ import '../../styles/global.scss'
             flippingTime: 850,
             useMouseEvents: true,
             clickEventForward: true,
-            usePortrait: window.innerWidth <= 768,
+            usePortrait: false,
             startZIndex: 0,
             autoSize: false,
             drawShadow: true,
@@ -1217,11 +1217,11 @@ import '../../styles/global.scss'
         const wsW = workspace.clientWidth;
         const wsH = workspace.clientHeight;
 
-        const padW = wsW > 768 ? 90 : 30;
-        const padH = wsW > 768 ? 80 : 40;
+        const padW = wsW > 768 ? 90 : 16;
+        const padH = wsW > 768 ? 80 : 24;
 
-        const availW = Math.max(200, wsW - padW);
-        const availH = Math.max(200, wsH - padH);
+        const availW = Math.max(240, wsW - padW);
+        const availH = Math.max(180, wsH - padH);
 
         const spreadRatio = 2 * pageAspectRatio;
 
