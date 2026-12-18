@@ -83,13 +83,28 @@
      * Set scrollbar
      */
     setScrollbar() {
-      const scrollHeight = window.lenis
-        ? window.lenis.limit.y + window.safeHeight
-        : document.body.scrollHeight
-      const scrollbarHeight =
-        (window.safeHeight / scrollHeight) * window.safeHeight
-      const scrollbarTop =
-        window.scrollProgress * (window.safeHeight - scrollbarHeight)
+      const safeHeight = window.safeHeight || window.innerHeight
+      const lenisLimit =
+        window.lenis && typeof window.lenis.limit === 'number'
+          ? window.lenis.limit
+          : window.lenis && window.lenis.limit
+            ? window.lenis.limit.y
+            : null
+      const scrollHeight =
+        lenisLimit !== null
+          ? lenisLimit + safeHeight
+          : document.documentElement.scrollHeight || document.body.scrollHeight
+      const progress =
+        typeof window.scrollProgress === 'number'
+          ? window.scrollProgress
+          : window.lenis && typeof window.lenis.progress === 'number'
+            ? window.lenis.progress
+            : 0
+      const scrollbarHeight = Math.max(
+        24,
+        (safeHeight / Math.max(scrollHeight, 1)) * safeHeight
+      )
+      const scrollbarTop = progress * (safeHeight - scrollbarHeight)
 
       this.el.style.setProperty('--scrollbar-height', `${scrollbarHeight}px`)
       this.el.style.setProperty('--scrollbar-top', `${scrollbarTop}px`)

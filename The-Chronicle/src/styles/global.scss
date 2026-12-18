@@ -35,7 +35,7 @@ html {
 
 body {
     position: relative;
-    overflow-x: hidden;
+    overflow-x: clip;
 
     // Grain effect
     &::after {

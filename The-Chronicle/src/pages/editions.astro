@@ -201,7 +201,7 @@ const marquees = marqueeRows.map((row, rowIndex) => {
         font-family: "Inter", sans-serif;
         background-color: color(secondary);
         color: color(primary);
-        overflow-x: hidden;
+        overflow-x: clip;
       }
 
       .editions-page {
@@ -214,7 +214,7 @@ const marquees = marqueeRows.map((row, rowIndex) => {
 
       // Marquee Styles
       section.marquees {
-        height: 150vh;
+        padding: 4rem 0;
         display: flex;
         flex-direction: column;
         justify-content: center;
@@ -242,6 +242,7 @@ const marquees = marqueeRows.map((row, rowIndex) => {
         transform: translateY(-50%);
         display: flex;
         gap: 1em;
+        will-change: transform;
 
         img {
           width: 100%;
@@ -298,17 +299,16 @@ const marquees = marqueeRows.map((row, rowIndex) => {
         transform: translate(-50%, -50%);
         width: 300px;
         height: 450px;
-        perspective: 1000px;
+        perspective: 1200px;
         z-index: 10;
+        will-change: transform, left;
       }
 
       .card-float-wrapper {
-        position: absolute;
-        top: 50%;
-        left: 50%;
-        transform: translate(-50%, -50%);
+        position: relative;
         width: 100%;
         height: 100%;
+        transform-style: preserve-3d;
         animation: floating 3s infinite ease-in-out;
       }
 
@@ -322,12 +322,15 @@ const marquees = marqueeRows.map((row, rowIndex) => {
       .flip-card-front,
       .flip-card-back {
         position: absolute;
+        inset: 0;
         width: 100%;
         height: 100%;
         backface-visibility: hidden;
+        -webkit-backface-visibility: hidden;
         border-radius: 0.8em;
         overflow: hidden;
         border: 1px solid color(primary);
+        will-change: transform;
       }
 
       .flip-card-front img {
@@ -545,8 +548,8 @@ const marquees = marqueeRows.map((row, rowIndex) => {
       }
 
       @keyframes floating {
-        0%, 100% { transform: translate(-50%, -50%); }
-        50% { transform: translate(-50%, -55%); }
+        0%, 100% { transform: translateY(0); }
+        50% { transform: translateY(-10px); }
       }
 
       @media (max-width: 900px) {
@@ -679,7 +682,7 @@ const marquees = marqueeRows.map((row, rowIndex) => {
       // Register ScrollTrigger plugin with GSAP
       gsap.registerPlugin(ScrollTrigger);
 
-      document.addEventListener("DOMContentLoaded", () => {
+      const initEditions = () => {
         // Initialize Lenis smooth scroll instance
         const lenis = new Lenis();
         
@@ -692,98 +695,153 @@ const marquees = marqueeRows.map((row, rowIndex) => {
         gsap.ticker.lagSmoothing(0);
 
         // Marquee Logic
-        const splitText = new SplitType(".item h1", { types: "chars" });
+        new SplitType(".item h1", { types: "chars" });
         const marqueeContainers = document.querySelectorAll(".marquee-container");
 
         marqueeContainers.forEach((container, index) => {
           const marquee = container.querySelector(".marquee");
           const chars = container.querySelectorAll(".char");
 
-          gsap.fromTo(marquee,
-            { x: index % 2 === 0 ? "0%" : "10%" },
-            {
-              x: index % 2 === 0 ? "10%" : "0%",
-              scrollTrigger: {
-                trigger: container,
-                start: "top bottom",
-                end: "bottom top",
-                scrub: true,
+          if (marquee) {
+            gsap.set(marquee, { yPercent: -50 });
+            gsap.fromTo(
+              marquee,
+              { xPercent: index % 2 === 0 ? -4 : 6 },
+              {
+                xPercent: index % 2 === 0 ? 6 : -4,
+                ease: "none",
+                scrollTrigger: {
+                  trigger: container,
+                  start: "top bottom",
+                  end: "bottom top",
+                  scrub: true,
+                  invalidateOnRefresh: true,
+                },
               }
-            }
-          );
+            );
+          }
 
-          gsap.fromTo(chars,
-            { fontWeight: 400 },
-            {
-              fontWeight: 700,
-              stagger: {
-                each: 0.35,
-                from: index % 2 === 0 ? "end" : "start",
-              },
-              scrollTrigger: {
-                trigger: container,
-                start: "50% bottom",
-                end: "top top",
-                scrub: true,
+          if (chars.length > 0) {
+            gsap.fromTo(
+              chars,
+              { fontWeight: 400 },
+              {
+                fontWeight: 700,
+                stagger: {
+                  each: 0.25,
+                  from: index % 2 === 0 ? "end" : "start",
+                },
+                scrollTrigger: {
+                  trigger: container,
+                  start: "65% bottom",
+                  end: "top top",
+                  scrub: true,
+                },
               }
-            }
-          );
+            );
+          }
         });
 
-        // 3D Card Animation Logic
-        const cards = gsap.utils.toArray(".js-card");
-        const totalScrollHeight = window.innerHeight * 2;
-        const positions = [35, 65]; // Spread only 2 cards
-        const rotations = [-10, 10];
+        // 3D Card Animation Logic (single scrubbed timeline so fast/reverse scroll never gets stuck)
+        const cards = gsap.utils.toArray<HTMLElement>(".js-card");
+        const isMobile = window.innerWidth <= 900;
+        const positions = isMobile ? [50, 50] : [35, 65];
+        const yOffsets = isMobile ? [-140, 140] : [0, 0];
+        const rotations = isMobile ? [-4, 4] : [-10, 10];
 
-        ScrollTrigger.create({
-          trigger: ".cards-section",
-          start: "top top",
-          end: () => `+=${totalScrollHeight}`,
-          pin: true,
-          pinSpacing: true,
-        });
+        if (cards.length > 0) {
+          // Initialize cards centered with clean 3D starting state
+          cards.forEach((card, index) => {
+            const frontEl = card.querySelector(".js-card-front") as HTMLElement | null;
+            const backEl = card.querySelector(".js-card-back") as HTMLElement | null;
 
-        cards.forEach((card: HTMLElement, index) => {
-          gsap.to(card, {
-            left: `${positions[index]}%`,
-            rotation: `${rotations[index]}`,
-            ease: "none",
+            gsap.set(card, {
+              xPercent: -50,
+              yPercent: -50,
+              x: 0,
+              y: 0,
+              left: "50%",
+              top: "50%",
+              rotation: 0,
+              zIndex: cards.length - index,
+            });
+            if (frontEl) gsap.set(frontEl, { rotateY: 0 });
+            if (backEl) gsap.set(backEl, { rotateY: 180 });
+          });
+
+          const cardsTimeline = gsap.timeline({
             scrollTrigger: {
               trigger: ".cards-section",
               start: "top top",
-              end: () => `+=${window.innerHeight}`,
-              scrub: 0.5,
+              end: () => `+=${window.innerHeight * 2.2}`,
+              pin: true,
+              pinSpacing: true,
+              scrub: 1.2,
+              invalidateOnRefresh: true,
+              anticipatePin: 1,
             },
           });
 
-          const frontEl = card.querySelector(".js-card-front") as HTMLElement;
-          const backEl = card.querySelector(".js-card-back") as HTMLElement;
-
-          const staggerOffset = index * 0.1;
-          const startOffset = 0.4 + staggerOffset;
-          const endOffset = 0.9 + staggerOffset;
-
-          ScrollTrigger.create({
-            trigger: ".cards-section",
-            start: "top top",
-            end: () => `+=${totalScrollHeight}`,
-            scrub: 1,
-            onUpdate: (self) => {
-              const progress = self.progress;
-              if (progress >= startOffset && progress <= endOffset) {
-                const animationProgress = (progress - startOffset) / (endOffset - startOffset);
-                const frontRotation = -180 * animationProgress;
-                const backRotation = 180 - 180 * animationProgress;
-                const cardRotation = rotations[index] * (1 - animationProgress);
-
-                frontEl.style.transform = `rotateY(${frontRotation}deg)`;
-                backEl.style.transform = `rotateY(${backRotation}deg)`;
-                card.style.transform = `translate(-50%, -50%) rotate(${cardRotation}deg)`;
-              }
-            },
+          // Step 1: Smoothly spread the two cards apart
+          cards.forEach((card, index) => {
+            cardsTimeline.to(
+              card,
+              {
+                left: `${positions[index]}%`,
+                y: yOffsets[index],
+                rotation: rotations[index],
+                ease: "none",
+                duration: 0.45,
+                force3D: true,
+              },
+              0
+            );
           });
-        });
+
+          // Step 2: Smoothly straighten and flip both cards (matching the original staggered 0.4 -> 0.9 timing)
+          cards.forEach((card, index) => {
+            const frontEl = card.querySelector(".js-card-front") as HTMLElement | null;
+            const backEl = card.querySelector(".js-card-back") as HTMLElement | null;
+            const flipStart = 0.4 + index * 0.1;
+
+            cardsTimeline.to(
+              card,
+              {
+                rotation: 0,
+                ease: "sine.inOut",
+                duration: 0.5,
+                force3D: true,
+              },
+              flipStart
+            );
+
+            if (frontEl) {
+              cardsTimeline.to(
+                frontEl,
+                {
+                  rotateY: -180,
+                  ease: "sine.inOut",
+                  duration: 0.5,
+                  force3D: true,
+                },
+                flipStart
+              );
+            }
+
+            if (backEl) {
+              cardsTimeline.to(
+                backEl,
+                {
+                  rotateY: 0,
+                  ease: "sine.inOut",
+                  duration: 0.5,
+                  force3D: true,
+                },
+                flipStart
+              );
+            }
+          });
+        }
 
         // Archive Modal Logic for Card 2
         const archiveModal = document.querySelector(".js-archive-modal");
@@ -820,7 +878,17 @@ const marquees = marqueeRows.map((row, rowIndex) => {
             closeArchiveModal();
           }
         });
-      });
+
+        window.addEventListener("load", () => {
+          ScrollTrigger.refresh();
+        });
+      };
+
+      if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", initEditions);
+      } else {
+        initEditions();
+      }
     </script>
   </body>
 </html>

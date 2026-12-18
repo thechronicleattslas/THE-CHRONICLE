@@ -36,7 +36,7 @@ html {
 
 body {
   background-color: color(primary);
-  overflow-x: hidden;
+  overflow-x: clip;
   overflow-y: visible;
 
   font-family: inherit;

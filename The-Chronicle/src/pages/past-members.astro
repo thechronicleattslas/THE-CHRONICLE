@@ -319,7 +319,7 @@ const pastMembers: PastMember[] = [
 
       gsap.registerPlugin(ScrollTrigger)
 
-      document.addEventListener('DOMContentLoaded', () => {
+      const initPastMembers = () => {
         // 1. Initialize Lenis smooth scroll
         const lenis = new Lenis()
         // @ts-ignore
@@ -393,7 +393,17 @@ const pastMembers: PastMember[] = [
             Emitter.emit('openContact')
           })
         })
-      })
+
+        window.addEventListener('load', () => {
+          ScrollTrigger.refresh()
+        })
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initPastMembers)
+      } else {
+        initPastMembers()
+      }
     </script>
   </body>
 </html>
@@ -409,7 +419,7 @@ const pastMembers: PastMember[] = [
     background-color: color(secondary);
     color: color(primary);
     font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
-    overflow-x: hidden;
+    overflow-x: clip;
   }
 
   .past-members-page {
