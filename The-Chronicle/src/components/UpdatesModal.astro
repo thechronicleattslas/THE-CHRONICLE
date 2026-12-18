@@ -643,20 +643,11 @@ const MEDIUM_PROFILE_URL = `https://medium.com/@${MEDIUM_USERNAME}`
     content: string
   }
 
-  const MEDIUM_RSS_BASE = 'https://medium.com/feed/@thechronicleattslas'
+  const MEDIUM_RSS_URL = 'https://medium.com/feed/@thechronicleattslas'
   const MEDIUM_PROFILE = 'https://medium.com/@thechronicleattslas'
-
-  function buildFeedUrl(bustCache = false): string {
-    // Pass a short cache-busting query param so rss2json fetches fresh Medium posts
-    // instead of serving an hour-old cached copy.
-    const rssTarget = bustCache
-      ? `${MEDIUM_RSS_BASE}?_=${Date.now()}`
-      : `${MEDIUM_RSS_BASE}?_=${Math.floor(Date.now() / 300000)}`
-    return (
-      'https://api.rss2json.com/v1/api.json?rss_url=' +
-      encodeURIComponent(rssTarget)
-    )
-  }
+  const RSS2JSON_URL =
+    'https://api.rss2json.com/v1/api.json?rss_url=' +
+    encodeURIComponent(MEDIUM_RSS_URL)
 
   const ALLOWED_TAGS = new Set([
     'P', 'BR', 'H1', 'H2', 'H3', 'H4', 'H5', 'H6',
@@ -908,14 +899,14 @@ const MEDIUM_PROFILE_URL = `https://medium.com/@${MEDIUM_USERNAME}`
       const timeoutId = setTimeout(() => controller.abort(), 15000)
 
       try {
-        const res = await fetch(buildFeedUrl(force), {
+        const res = await fetch(RSS2JSON_URL, {
           signal: controller.signal,
           cache: 'no-store',
         })
-        if (!res.ok) throw new Error('Feed request failed')
+        if (!res.ok) throw new Error(`HTTP ${res.status}`)
         const data = await res.json()
         if (data.status !== 'ok' || !Array.isArray(data.items)) {
-          throw new Error('Invalid feed payload')
+          throw new Error(String(data.message || 'Invalid feed payload'))
         }
 
         this.articles = data.items
@@ -939,9 +930,10 @@ const MEDIUM_PROFILE_URL = `https://medium.com/@${MEDIUM_USERNAME}`
 
         this.loaded = true
         this.renderList()
-      } catch {
+      } catch (err: any) {
+        const reason = err?.message ? ` (${String(err.message).slice(0, 80)})` : ''
         this.setStatus(
-          'Could not load updates right now. Please try again or visit our Medium page.',
+          `Could not load updates right now${reason}. Please try again or visit our Medium page.`,
           true
         )
       } finally {
