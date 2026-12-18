@@ -42,6 +42,11 @@
           </a>
         </li>
         <li class="sb__item">
+          <a href="#updates" class="js-menu-link">
+            <span class="sb__text">Updates</span>
+          </a>
+        </li>
+        <li class="sb__item">
           <a href="#contact" class="js-menu-link">
             <span class="sb__text">Contact</span>
           </a>
@@ -141,6 +146,12 @@
       const target = e.currentTarget as HTMLElement
       const id = target.getAttribute('href')
       if (!id) return
+
+      if (id === '#updates') {
+        e.preventDefault()
+        Emitter.emit('openUpdates')
+        return
+      }
 
       if (id === '#contact') {
         e.preventDefault()

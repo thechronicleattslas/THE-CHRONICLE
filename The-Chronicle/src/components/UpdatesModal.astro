@@ -1,0 +1,1056 @@
+---
+// UpdatesModal.astro: Scrollable full-width popup displaying latest Medium articles
+// from @thechronicleattslas with an in-modal full-article reader (sanitized HTML).
+const MEDIUM_USERNAME = 'thechronicleattslas'
+const MEDIUM_PROFILE_URL = `https://medium.com/@${MEDIUM_USERNAME}`
+---
+
+<div class="updates-modal js-updates-modal" aria-hidden="true">
+  <div class="updates-modal__overlay js-updates-close"></div>
+  <div
+    class="updates-modal__content js-updates-content"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="updates-modal-title"
+  >
+    <div class="updates-modal__header">
+      <div class="updates-modal__header-left">
+        <button
+          type="button"
+          class="updates-modal__back js-updates-back"
+          hidden
+          aria-label="Back to updates list"
+        >
+          ← Back
+        </button>
+        <div>
+          <h3 id="updates-modal-title" class="updates-modal__title">Updates</h3>
+          <p class="updates-modal__subtitle">
+            Latest stories from @{MEDIUM_USERNAME} on Medium
+          </p>
+        </div>
+      </div>
+
+      <div class="updates-modal__header-actions">
+        <button
+          type="button"
+          class="updates-modal__refresh js-updates-refresh"
+          title="Refresh updates"
+          aria-label="Refresh updates"
+        >
+          ↻
+        </button>
+        <button
+          type="button"
+          class="updates-modal__close js-updates-close"
+          aria-label="Close updates"
+        >
+          <svg
+            width="24"
+            height="24"
+            viewBox="0 0 24 24"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <path
+              d="M18 6L6 18M6 6L18 18"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="updates-modal__body js-updates-body" data-lenis-prevent>
+      <!-- Status: Error / Empty (hidden while loading) -->
+      <div class="updates-modal__status js-updates-status" hidden></div>
+
+      <!-- List View -->
+      <div class="updates-modal__grid js-updates-grid" hidden></div>
+
+      <!-- Full Article Reader View -->
+      <article class="updates-article js-updates-article" hidden>
+        <div class="updates-article__meta">
+          <span class="updates-article__author js-article-author"></span>
+          <span class="updates-article__date js-article-date"></span>
+        </div>
+        <h2 class="updates-article__title js-article-title"></h2>
+        <div class="updates-article__cover-wrap js-article-cover-wrap" hidden>
+          <img class="updates-article__cover js-article-cover" alt="" />
+        </div>
+        <div class="updates-article__content js-article-content"></div>
+        <div class="updates-article__footer">
+          <button type="button" class="updates-btn updates-btn--ghost js-updates-back">
+            ← Back to Updates
+          </button>
+          <a
+            href={MEDIUM_PROFILE_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="updates-btn updates-btn--primary js-article-medium-link"
+          >
+            Open on Medium ↗
+          </a>
+        </div>
+      </article>
+    </div>
+
+    <div class="updates-modal__footer">
+      <a
+        href={MEDIUM_PROFILE_URL}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="updates-modal__profile-link"
+      >
+        Follow @{MEDIUM_USERNAME} on Medium ↗
+      </a>
+    </div>
+  </div>
+</div>
+
+<style lang="scss" is:global>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+  .updates-modal {
+    [hidden] {
+      display: none !important;
+    }
+
+    position: fixed;
+    inset: 0;
+    z-index: 2100;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+    pointer-events: none;
+    visibility: hidden;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+
+    &.is-active {
+      pointer-events: all;
+      visibility: visible;
+    }
+
+    &__overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.85);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      opacity: 0;
+    }
+
+    &__content {
+      position: relative;
+      width: 95%;
+      max-width: 980px;
+      height: 86vh;
+      max-height: 780px;
+      display: flex;
+      flex-direction: column;
+      background: color(primary);
+      color: color(secondary);
+      border: 1px solid color(secondary);
+      border-radius: 0.9rem;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+      overflow: hidden;
+      opacity: 0;
+      transform: translateY(28px);
+    }
+
+    &__header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: 1.4rem 1.75rem;
+      border-bottom: 1px solid rgba(219, 194, 166, 0.25);
+      flex-shrink: 0;
+    }
+
+    &__header-left {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      min-width: 0;
+    }
+
+    &__header-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex-shrink: 0;
+    }
+
+    &__title {
+      font-size: 1.85rem;
+      font-weight: 800;
+      line-height: 1.1;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      margin: 0;
+      color: color(secondary);
+    }
+
+    &__subtitle {
+      font-size: 0.85rem;
+      margin: 0.2rem 0 0;
+      opacity: 0.8;
+      color: color(secondary);
+    }
+
+    &__back {
+      background: rgba(219, 194, 166, 0.12);
+      border: 1px solid rgba(219, 194, 166, 0.45);
+      color: color(secondary);
+      border-radius: 0.4rem;
+      padding: 0.5rem 0.9rem;
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.2s ease, color 0.2s ease;
+
+      &:hover {
+        background: color(secondary);
+        color: color(primary);
+      }
+    }
+
+    &__refresh,
+    &__close {
+      background: none;
+      border: 1px solid rgba(219, 194, 166, 0.35);
+      color: color(secondary);
+      width: 2.4rem;
+      height: 2.4rem;
+      border-radius: 0.4rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 1.15rem;
+      transition: background 0.2s ease, color 0.2s ease, transform 0.3s ease;
+
+      &:hover {
+        background: color(secondary);
+        color: color(primary);
+      }
+    }
+
+    &__close:hover svg {
+      transform: rotate(90deg);
+    }
+
+    &__close svg {
+      transition: transform 0.3s ease;
+    }
+
+    &__body {
+      flex: 1;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      -webkit-overflow-scrolling: touch;
+      padding: 1.5rem 1.75rem 2rem;
+    }
+
+    &__body::-webkit-scrollbar {
+      width: 8px;
+    }
+
+    &__body::-webkit-scrollbar-track {
+      background: rgba(0, 0, 0, 0.12);
+    }
+
+    &__body::-webkit-scrollbar-thumb {
+      background: rgba(219, 194, 166, 0.45);
+      border-radius: 999px;
+    }
+
+    &__status {
+      min-height: 260px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 1rem;
+      text-align: center;
+      font-size: 0.95rem;
+      opacity: 0.9;
+    }
+
+    &__grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1.25rem;
+    }
+
+    &__footer {
+      padding: 0.9rem 1.75rem;
+      border-top: 1px solid rgba(219, 194, 166, 0.2);
+      display: flex;
+      justify-content: flex-end;
+      flex-shrink: 0;
+    }
+
+    &__profile-link {
+      font-size: 0.8rem;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: color(secondary);
+      text-decoration: none;
+      opacity: 0.85;
+      transition: opacity 0.2s ease;
+
+      &:hover {
+        opacity: 1;
+        text-decoration: underline;
+      }
+    }
+  }
+
+  .updates-card {
+    display: flex;
+    flex-direction: column;
+    background: rgba(219, 194, 166, 0.06);
+    border: 1px solid rgba(219, 194, 166, 0.28);
+    border-radius: 0.7rem;
+    overflow: hidden;
+    text-align: left;
+    color: color(secondary);
+    cursor: pointer;
+    padding: 0;
+    font-family: inherit;
+    transition: transform 0.25s ease, border-color 0.25s ease, background 0.25s ease;
+
+    &:hover {
+      transform: translateY(-3px);
+      border-color: color(secondary);
+      background: rgba(219, 194, 166, 0.12);
+    }
+
+    &__media {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: rgba(0, 0, 0, 0.22);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    &__img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    &__placeholder {
+      font-size: 1.5rem;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      opacity: 0.35;
+    }
+
+    &__body {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      padding: 1.1rem 1.2rem 1.25rem;
+      flex: 1;
+    }
+
+    &__date {
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      opacity: 0.7;
+    }
+
+    &__title {
+      font-size: 1.15rem;
+      font-weight: 700;
+      line-height: 1.3;
+      margin: 0;
+      color: color(secondary);
+    }
+
+    &__snippet {
+      font-size: 0.88rem;
+      line-height: 1.5;
+      margin: 0;
+      opacity: 0.82;
+      flex: 1;
+    }
+
+    &__cta {
+      margin-top: 0.4rem;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      opacity: 0.9;
+    }
+  }
+
+  .updates-article {
+    max-width: 740px;
+    margin: 0 auto;
+    text-align: left;
+    color: color(secondary);
+
+    &__meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem 1.25rem;
+      font-size: 0.8rem;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      opacity: 0.75;
+      margin-bottom: 0.75rem;
+    }
+
+    &__title {
+      font-size: clamp(1.6rem, 3vw, 2.3rem);
+      font-weight: 800;
+      line-height: 1.18;
+      margin: 0 0 1.25rem;
+      color: color(secondary);
+    }
+
+    &__cover-wrap {
+      margin-bottom: 1.5rem;
+      border-radius: 0.65rem;
+      overflow: hidden;
+      border: 1px solid rgba(219, 194, 166, 0.25);
+    }
+
+    &__cover {
+      width: 100%;
+      max-height: 400px;
+      object-fit: cover;
+      display: block;
+    }
+
+    &__content {
+      font-size: 1rem;
+      line-height: 1.75;
+      color: color(secondary);
+
+      p,
+      ul,
+      ol,
+      blockquote,
+      pre,
+      figure {
+        margin: 0 0 1.15rem;
+      }
+
+      h1,
+      h2,
+      h3,
+      h4 {
+        margin: 1.75rem 0 0.75rem;
+        line-height: 1.28;
+        font-weight: 700;
+      }
+
+      h1 {
+        font-size: 1.55rem;
+      }
+
+      h2 {
+        font-size: 1.35rem;
+      }
+
+      h3 {
+        font-size: 1.15rem;
+      }
+
+      a {
+        color: color(secondary);
+        text-decoration: underline;
+        text-underline-offset: 3px;
+      }
+
+      blockquote {
+        padding: 0.75rem 1.2rem;
+        border-left: 3px solid color(secondary);
+        background: rgba(219, 194, 166, 0.08);
+        font-style: italic;
+      }
+
+      img {
+        max-width: 100%;
+        height: auto;
+        border-radius: 0.5rem;
+        display: block;
+        margin: 0.75rem auto;
+      }
+
+      figcaption {
+        font-size: 0.82rem;
+        opacity: 0.75;
+        text-align: center;
+        margin-top: 0.4rem;
+      }
+
+      ul,
+      ol {
+        padding-left: 1.4rem;
+      }
+
+      pre {
+        padding: 1rem;
+        background: rgba(0, 0, 0, 0.35);
+        border: 1px solid rgba(219, 194, 166, 0.25);
+        border-radius: 0.5rem;
+        overflow-x: auto;
+        font-size: 0.88rem;
+      }
+
+      code {
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-size: 0.9em;
+      }
+
+      hr {
+        border: 0;
+        border-top: 1px solid rgba(219, 194, 166, 0.25);
+        margin: 1.75rem 0;
+      }
+    }
+
+    &__footer {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      justify-content: space-between;
+      margin-top: 2rem;
+      padding-top: 1.25rem;
+      border-top: 1px solid rgba(219, 194, 166, 0.25);
+    }
+  }
+
+  .updates-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    padding: 0.7rem 1.35rem;
+    border-radius: 0.45rem;
+    font-family: inherit;
+    font-size: 0.82rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background 0.2s ease, color 0.2s ease, opacity 0.2s ease;
+
+    &--primary {
+      background: color(secondary);
+      color: color(primary);
+      border: 1px solid color(secondary);
+
+      &:hover {
+        opacity: 0.88;
+      }
+    }
+
+    &--ghost {
+      background: transparent;
+      color: color(secondary);
+      border: 1px solid color(secondary);
+
+      &:hover {
+        background: color(secondary);
+        color: color(primary);
+      }
+    }
+  }
+
+  @media (max-width: 720px) {
+    .updates-modal {
+      padding: 0.5rem;
+
+      &__content {
+        width: 100%;
+        height: 92vh;
+        max-height: none;
+        border-radius: 0.75rem;
+      }
+
+      &__header {
+        padding: 1rem 1.1rem;
+      }
+
+      &__title {
+        font-size: 1.35rem;
+      }
+
+      &__subtitle {
+        font-size: 0.75rem;
+      }
+
+      &__body {
+        padding: 1rem 1.1rem 1.5rem;
+      }
+
+      &__grid {
+        grid-template-columns: 1fr;
+      }
+
+      &__footer {
+        padding: 0.75rem 1.1rem;
+      }
+    }
+  }
+</style>
+
+<script>
+  import Emitter from '../utils/Emitter'
+  import { gsap } from 'gsap'
+
+  interface MediumArticle {
+    title: string
+    pubDate: string
+    link: string
+    author: string
+    thumbnail: string
+    description: string
+    content: string
+  }
+
+  const FEED_URL =
+    'https://api.rss2json.com/v1/api.json?rss_url=' +
+    encodeURIComponent('https://medium.com/feed/@thechronicleattslas')
+  const MEDIUM_PROFILE = 'https://medium.com/@thechronicleattslas'
+
+  const ALLOWED_TAGS = new Set([
+    'P', 'BR', 'H1', 'H2', 'H3', 'H4', 'H5', 'H6',
+    'STRONG', 'B', 'EM', 'I', 'U', 'S',
+    'BLOCKQUOTE', 'UL', 'OL', 'LI',
+    'PRE', 'CODE', 'HR', 'FIGURE', 'FIGCAPTION',
+    'A', 'IMG', 'SPAN', 'DIV', 'SUB', 'SUP',
+  ])
+
+  const DROP_TAGS = new Set([
+    'SCRIPT', 'STYLE', 'IFRAME', 'OBJECT', 'EMBED',
+    'FORM', 'INPUT', 'TEXTAREA', 'SELECT', 'BUTTON',
+    'SVG', 'MATH', 'LINK', 'META', 'BASE', 'NOSCRIPT',
+  ])
+
+  function sanitizeHttpUrl(raw: string | null | undefined, requireHttps = false): string | null {
+    if (!raw) return null
+    try {
+      const parsed = new URL(raw, window.location.origin)
+      if (requireHttps && parsed.protocol !== 'https:') return null
+      if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') return null
+      return parsed.href
+    } catch {
+      return null
+    }
+  }
+
+  function extractFirstImage(html: string): string | null {
+    const doc = new DOMParser().parseFromString(html || '', 'text/html')
+    const imgs = doc.querySelectorAll('img')
+    for (const img of imgs) {
+      const src = sanitizeHttpUrl(img.getAttribute('src'), true)
+      if (!src) continue
+      // Skip Medium's 1x1 tracking pixels
+      if (src.includes('/_/stat?')) continue
+      return src
+    }
+    return null
+  }
+
+  function htmlToPlainText(html: string, maxLen = 130): string {
+    const doc = new DOMParser().parseFromString(html || '', 'text/html')
+    doc.querySelectorAll('script, style, figure, figcaption').forEach((el) => el.remove())
+    const text = (doc.body.textContent || '').replace(/\s+/g, ' ').trim()
+    if (text.length <= maxLen) return text
+    return text.slice(0, maxLen).replace(/\s+\S*$/, '') + '…'
+  }
+
+  function formatDate(raw: string): string {
+    const d = new Date(raw)
+    if (Number.isNaN(d.getTime())) return ''
+    return d.toLocaleDateString('en-US', {
+      year: 'numeric',
+      month: 'short',
+      day: 'numeric',
+    })
+  }
+
+  // Strict allowlist DOM sanitizer (avoids raw innerHTML XSS)
+  function buildSanitizedFragment(html: string): DocumentFragment {
+    const doc = new DOMParser().parseFromString(html || '', 'text/html')
+    const frag = document.createDocumentFragment()
+
+    const cloneSafeNode = (node: Node): Node | null => {
+      if (node.nodeType === Node.TEXT_NODE) {
+        return document.createTextNode(node.textContent || '')
+      }
+      if (node.nodeType !== Node.ELEMENT_NODE) return null
+
+      const el = node as Element
+      const tag = el.tagName.toUpperCase()
+
+      if (DROP_TAGS.has(tag)) return null
+
+      if (!ALLOWED_TAGS.has(tag)) {
+        const wrapper = document.createDocumentFragment()
+        el.childNodes.forEach((child) => {
+          const safe = cloneSafeNode(child)
+          if (safe) wrapper.appendChild(safe)
+        })
+        return wrapper
+      }
+
+      if (tag === 'IMG') {
+        const safeSrc = sanitizeHttpUrl(el.getAttribute('src'), true)
+        if (!safeSrc || safeSrc.includes('/_/stat?')) return null
+        const img = document.createElement('img')
+        img.src = safeSrc
+        img.alt = (el.getAttribute('alt') || '').slice(0, 200)
+        img.loading = 'lazy'
+        img.decoding = 'async'
+        return img
+      }
+
+      const safeEl = document.createElement(tag.toLowerCase())
+
+      if (tag === 'A') {
+        const safeHref = sanitizeHttpUrl(el.getAttribute('href'), false)
+        if (safeHref) {
+          safeEl.setAttribute('href', safeHref)
+          safeEl.setAttribute('target', '_blank')
+          safeEl.setAttribute('rel', 'noopener noreferrer')
+        }
+      }
+
+      el.childNodes.forEach((child) => {
+        const safe = cloneSafeNode(child)
+        if (safe) safeEl.appendChild(safe)
+      })
+
+      return safeEl
+    }
+
+    doc.body.childNodes.forEach((child) => {
+      const safe = cloneSafeNode(child)
+      if (safe) frag.appendChild(safe)
+    })
+
+    return frag
+  }
+
+  class UpdatesModal {
+    el: HTMLElement | null
+    overlay: HTMLElement | null
+    content: HTMLElement | null
+    body: HTMLElement | null
+    status: HTMLElement | null
+    grid: HTMLElement | null
+    articleView: HTMLElement | null
+    backBtns: NodeListOf<HTMLElement>
+    closeBtns: NodeListOf<HTMLElement>
+    refreshBtn: HTMLElement | null
+    articles: MediumArticle[] = []
+    loaded = false
+    loading = false
+    inArticleView = false
+
+    constructor() {
+      this.el = document.querySelector('.js-updates-modal')
+      if (!this.el) return
+
+      this.overlay = this.el.querySelector('.js-updates-close.updates-modal__overlay')
+      this.content = this.el.querySelector('.js-updates-content')
+      this.body = this.el.querySelector('.js-updates-body')
+      this.status = this.el.querySelector('.js-updates-status')
+      this.grid = this.el.querySelector('.js-updates-grid')
+      this.articleView = this.el.querySelector('.js-updates-article')
+      this.backBtns = this.el.querySelectorAll('.js-updates-back')
+      this.closeBtns = this.el.querySelectorAll('.js-updates-close')
+      this.refreshBtn = this.el.querySelector('.js-updates-refresh')
+
+      this.bindEvents()
+    }
+
+    bindEvents() {
+      Emitter.on('openUpdates', this.open, this)
+      this.closeBtns.forEach((btn) => btn.addEventListener('click', () => this.close()))
+      this.backBtns.forEach((btn) => btn.addEventListener('click', () => this.showList()))
+      this.refreshBtn?.addEventListener('click', () => this.loadArticles(true))
+
+      document.addEventListener('keydown', (e) => {
+        if (!this.el?.classList.contains('is-active')) return
+        if (e.key === 'Escape') {
+          if (this.inArticleView) {
+            this.showList()
+          } else {
+            this.close()
+          }
+        }
+      })
+    }
+
+    open() {
+      if (!this.el || !this.overlay || !this.content) return
+      this.el.classList.add('is-active')
+      this.el.setAttribute('aria-hidden', 'false')
+      document.body.style.overflow = 'hidden'
+      // @ts-ignore
+      if (window.lenis?.stop) window.lenis.stop()
+
+      gsap.to(this.overlay, { opacity: 1, duration: 0.35, ease: 'power2.out' })
+      gsap.to(this.content, { opacity: 1, y: 0, duration: 0.5, ease: 'expo.out' })
+
+      if (!this.loaded && !this.loading) {
+        this.loadArticles(false)
+      }
+    }
+
+    close() {
+      if (!this.el || !this.overlay || !this.content) return
+      const tl = gsap.timeline({
+        onComplete: () => {
+          this.el?.classList.remove('is-active')
+          this.el?.setAttribute('aria-hidden', 'true')
+          document.body.style.overflow = ''
+          // @ts-ignore
+          if (window.lenis?.start) window.lenis.start()
+        },
+      })
+      tl.to(this.content, { opacity: 0, y: 24, duration: 0.3, ease: 'expo.in' })
+      tl.to(this.overlay, { opacity: 0, duration: 0.3, ease: 'power2.in' }, '-=0.15')
+    }
+
+    setStatus(message: string, showRetry = false) {
+      if (!this.status || !this.grid || !this.articleView) return
+      this.status.replaceChildren()
+      const p = document.createElement('p')
+      p.textContent = message
+      this.status.appendChild(p)
+
+      if (showRetry) {
+        const actions = document.createElement('div')
+        actions.style.display = 'flex'
+        actions.style.gap = '0.75rem'
+        actions.style.flexWrap = 'wrap'
+        actions.style.justifyContent = 'center'
+
+        const retry = document.createElement('button')
+        retry.type = 'button'
+        retry.className = 'updates-btn updates-btn--ghost'
+        retry.textContent = 'Retry'
+        retry.addEventListener('click', () => this.loadArticles(true))
+        actions.appendChild(retry)
+
+        const ext = document.createElement('a')
+        ext.href = MEDIUM_PROFILE
+        ext.target = '_blank'
+        ext.rel = 'noopener noreferrer'
+        ext.className = 'updates-btn updates-btn--primary'
+        ext.textContent = 'Open Medium ↗'
+        actions.appendChild(ext)
+
+        this.status.appendChild(actions)
+      }
+
+      this.status.hidden = false
+      this.grid.hidden = true
+      this.articleView.hidden = true
+    }
+
+    async loadArticles(force = false) {
+      if (this.loading || (this.loaded && !force)) return
+      this.loading = true
+      this.showList()
+      if (this.status) this.status.hidden = true
+
+      const controller = new AbortController()
+      const timeoutId = setTimeout(() => controller.abort(), 15000)
+
+      try {
+        const res = await fetch(FEED_URL, { signal: controller.signal })
+        if (!res.ok) throw new Error('Feed request failed')
+        const data = await res.json()
+        if (data.status !== 'ok' || !Array.isArray(data.items)) {
+          throw new Error('Invalid feed payload')
+        }
+
+        this.articles = data.items.map((item: any) => ({
+          title: String(item.title || 'Untitled'),
+          pubDate: String(item.pubDate || ''),
+          link: sanitizeHttpUrl(item.link, false) || MEDIUM_PROFILE,
+          author: String(item.author || 'The Chronicle'),
+          thumbnail:
+            sanitizeHttpUrl(item.thumbnail, true) ||
+            extractFirstImage(String(item.content || item.description || '')) ||
+            '',
+          description: String(item.description || ''),
+          content: String(item.content || item.description || ''),
+        }))
+
+        this.loaded = true
+        this.renderList()
+      } catch {
+        this.setStatus(
+          'Could not load updates right now. Please try again or visit our Medium page.',
+          true
+        )
+      } finally {
+        clearTimeout(timeoutId)
+        this.loading = false
+      }
+    }
+
+    renderList() {
+      if (!this.grid || !this.status) return
+      this.grid.replaceChildren()
+
+      if (this.articles.length === 0) {
+        this.setStatus('No updates published yet. Check back soon!', true)
+        return
+      }
+
+      this.articles.forEach((article) => {
+        const card = document.createElement('button')
+        card.type = 'button'
+        card.className = 'updates-card'
+
+        const media = document.createElement('div')
+        media.className = 'updates-card__media'
+        if (article.thumbnail && !article.thumbnail.includes('/_/stat?')) {
+          const img = document.createElement('img')
+          img.className = 'updates-card__img'
+          img.src = article.thumbnail
+          img.alt = article.title
+          img.loading = 'lazy'
+          img.decoding = 'async'
+          img.addEventListener('error', () => {
+            img.remove()
+            const ph = document.createElement('span')
+            ph.className = 'updates-card__placeholder'
+            ph.textContent = 'TC'
+            media.appendChild(ph)
+          })
+          media.appendChild(img)
+        } else {
+          const ph = document.createElement('span')
+          ph.className = 'updates-card__placeholder'
+          ph.textContent = 'TC'
+          media.appendChild(ph)
+        }
+
+        const body = document.createElement('div')
+        body.className = 'updates-card__body'
+
+        const date = document.createElement('span')
+        date.className = 'updates-card__date'
+        date.textContent = formatDate(article.pubDate)
+
+        const title = document.createElement('h4')
+        title.className = 'updates-card__title'
+        title.textContent = article.title
+
+        const snippet = document.createElement('p')
+        snippet.className = 'updates-card__snippet'
+        snippet.textContent = htmlToPlainText(article.description || article.content)
+
+        const cta = document.createElement('span')
+        cta.className = 'updates-card__cta'
+        cta.textContent = 'Read Article →'
+
+        body.append(date, title, snippet, cta)
+        card.append(media, body)
+        card.addEventListener('click', () => this.openArticle(article))
+
+        this.grid!.appendChild(card)
+      })
+
+      this.status.hidden = true
+      this.grid.hidden = false
+    }
+
+    openArticle(article: MediumArticle) {
+      if (!this.articleView || !this.grid || !this.status) return
+      this.inArticleView = true
+
+      const authorEl = this.articleView.querySelector('.js-article-author')
+      const dateEl = this.articleView.querySelector('.js-article-date')
+      const titleEl = this.articleView.querySelector('.js-article-title')
+      const coverWrap = this.articleView.querySelector('.js-article-cover-wrap') as HTMLElement | null
+      const coverImg = this.articleView.querySelector('.js-article-cover') as HTMLImageElement | null
+      const contentEl = this.articleView.querySelector('.js-article-content')
+      const mediumLink = this.articleView.querySelector('.js-article-medium-link') as HTMLAnchorElement | null
+
+      if (authorEl) authorEl.textContent = article.author
+      if (dateEl) dateEl.textContent = formatDate(article.pubDate)
+      if (titleEl) titleEl.textContent = article.title
+      if (mediumLink) mediumLink.href = article.link
+
+      // Only show separate cover image if the body doesn't already start with the same image
+      const showCover =
+        Boolean(article.thumbnail) &&
+        !article.thumbnail.includes('/_/stat?') &&
+        !article.content.includes(article.thumbnail)
+
+      if (coverWrap && coverImg) {
+        if (showCover) {
+          coverImg.src = article.thumbnail
+          coverImg.alt = article.title
+          coverWrap.hidden = false
+        } else {
+          coverWrap.hidden = true
+          coverImg.removeAttribute('src')
+        }
+      }
+
+      if (contentEl) {
+        contentEl.replaceChildren(buildSanitizedFragment(article.content))
+      }
+
+      this.status.hidden = true
+      this.grid.hidden = true
+      this.articleView.hidden = false
+      const headerBack = this.el?.querySelector('.updates-modal__header .js-updates-back') as HTMLElement | null
+      if (headerBack) headerBack.hidden = false
+      if (this.body) this.body.scrollTop = 0
+    }
+
+    showList() {
+      this.inArticleView = false
+      if (this.articleView) this.articleView.hidden = true
+      const headerBack = this.el?.querySelector('.updates-modal__header .js-updates-back') as HTMLElement | null
+      if (headerBack) headerBack.hidden = true
+
+      if (this.loaded && this.articles.length > 0 && this.grid && this.status) {
+        this.status.hidden = true
+        this.grid.hidden = false
+      }
+      if (this.body) this.body.scrollTop = 0
+    }
+  }
+
+  // @ts-ignore
+  if (!window.updatesModalInstance) {
+    // @ts-ignore
+    window.updatesModalInstance = new UpdatesModal()
+  }
+</script>

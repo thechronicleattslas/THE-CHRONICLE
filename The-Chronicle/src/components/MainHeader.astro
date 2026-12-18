@@ -18,6 +18,10 @@ const menu = [
     href: '/past-members',
   },
   {
+    id: 'updates',
+    text: 'Updates',
+  },
+  {
     id: 'contact',
     text: 'Contact',
   },
@@ -303,6 +307,11 @@ const menu = [
       }
 
       e.preventDefault()
+
+      if (id === '#updates') {
+        Emitter.emit('openUpdates')
+        return
+      }
 
       if (id === '#contact') {
         Emitter.emit('openContact')

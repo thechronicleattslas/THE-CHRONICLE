@@ -3,6 +3,7 @@ import EditionsHeader from '../components/EditionsHeader.astro'
 import MainFooter from '../components/MainFooter.astro'
 import CustomScrollbar from '../components/CustomScrollbar.astro'
 import ContactModal from '../components/ContactModal.astro'
+import UpdatesModal from '../components/UpdatesModal.astro'
 import '../styles/global.scss'
 
 // Add new editions at the TOP of this list (newest first).
@@ -710,6 +711,7 @@ const marquees = marqueeRows.map((row, rowIndex) => {
     </div>
 
     <ContactModal />
+    <UpdatesModal />
 
     <CustomScrollbar />
 

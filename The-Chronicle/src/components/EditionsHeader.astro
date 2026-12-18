@@ -38,6 +38,12 @@
             <span class="sb__text">Past Members</span>
           </a>
         </li>
+        <!-- Link to trigger updates modal -->
+        <li class="sb__item">
+          <a href="#updates" class="js-menu-link">
+            <span class="sb__text">Updates</span>
+          </a>
+        </li>
         <!-- Link to trigger contact modal -->
         <li class="sb__item">
           <a href="#contact" class="js-menu-link">
@@ -163,6 +169,13 @@
      */
     moveToSection(e) {
       const id = e.currentTarget.getAttribute('href')
+
+      // Intercept updates link and trigger global Updates Modal
+      if (id === '#updates') {
+        e.preventDefault()
+        Emitter.emit('openUpdates')
+        return
+      }
 
       // Intercept contact link and trigger global Contact Modal
       if (id === '#contact') {
